@@ -1,0 +1,72 @@
+.customer-reports {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.reports-header input[type="month"] {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.report-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  transition: 0.2s ease-in-out;
+}
+
+.report-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.card-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.card-content h3 {
+  margin: 0;
+  font-size: 22px;
+  color: #111827;
+}
+
+.card-content p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.icon {
+  width: 36px;
+  height: 36px;
+}
+
+.icon.total {
+  color: #2563eb;
+}
+
+.icon.new {
+  color: #16a34a;
+}
+
+.icon.regular {
+  color: #f59e0b;
+}

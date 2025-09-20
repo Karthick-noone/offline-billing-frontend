@@ -1,0 +1,109 @@
+/* src/assets/css/Login.css */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: auto;
+  /* background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); */
+  padding: 16px;
+  font-family: 'Segoe UI', sans-serif;
+
+}
+
+.login-box {
+  background: rgba(255,255,255,0.95);
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.login-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px auto;
+  background: #2563eb;
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-box h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: #111827;
+}
+
+.login-box p {
+  margin: 4px 0 16px 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-group {
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: #374151;
+}
+
+.input-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
+}
+
+.input-icon input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 0.9rem;
+}
+
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.error-text {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.demo-credentials {
+  margin-top: 16px;
+  background: #f3f4f6;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.demo-credentials code {
+  background: #e5e7eb;
+  padding: 2px 4px;
+  border-radius: 4px;
+}

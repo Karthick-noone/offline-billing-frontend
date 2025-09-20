@@ -1,0 +1,315 @@
+.bills-page{
+  padding: 5px 0;
+}
+
+.bills-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  padding: 10px;
+  margin: 20px;
+  /* background-color: #c2e5ee; */
+}
+
+.filter-input .MuiInputBase-root {
+  height: 32px;
+  /* control overall height */
+  font-size: 13px;
+}
+
+.filter-input .MuiOutlinedInput-input {
+  padding: 4px 8px;
+  /* reduce inner padding */
+}
+
+.filter-input .MuiInputLabel-root {
+  font-size: 12px;
+  /* smaller label */
+}
+
+.filter-input .MuiOutlinedInput-notchedOutline {
+  border-radius: 8px;
+  /* optional: rounded corners */
+}
+
+
+.bills-filters-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.bills-search {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 12px;
+  border-radius: 5px;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  width: 240px;
+  box-sizing: border-box;
+}
+
+.bills-search input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 14px;
+  padding: 6px 8px;
+  background: transparent;
+  min-width: 0;
+}
+
+.search-icon {
+  flex-shrink: 0;
+  /* keep the icon visible */
+}
+
+
+.bills-search:hover {
+  border-color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.clear-icon {
+  cursor: pointer;
+  color: #6b7280;
+  transition: color 0.2s;
+}
+
+.clear-icon:hover {
+  color: #111827;
+}
+
+
+
+/* Unified Filter Inputs */
+.filter-input {
+  padding: 10px 12px;
+  border-radius: 5px;
+  border: 1px solid #d1d5db;
+  outline: none;
+  width: 120px;
+  cursor: pointer;
+  font-size: 14px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.filter-input:hover {
+  border-color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.filter-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Responsive spacing */
+@media screen and (max-width: 768px) {
+  .bills-filters-row {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .bills-search input {
+    width: 180px;
+  }
+
+  .filter-input {
+    width: 120px;
+  }
+}
+
+
+/* Table */
+.table-container {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  overflow-x: auto;
+  padding: 20px;
+}
+
+.bills-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bills-table thead {
+  background: #f3f4f6;
+}
+
+.bills-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.bills-table td {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #111827;
+  border-bottom: 1px solid #f1f1f1;
+  transition: background 0.2s;
+}
+
+
+.bills-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.bills-table td:first-child {
+  font-weight: 500;
+  color: #4b5563;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.pagination button {
+  background: #2563eb;
+  border: 1px solid #d1d5db;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  font-size: 14px;
+  color: #374151;
+}
+
+.pagination .total-count {
+  font-size: 13px;
+  color: #6b7280;
+  margin-left: 8px;
+}
+
+.sale-report-cards {
+  display: flex;
+  gap: 16px;
+  margin: 5px 40px;
+  flex-wrap: wrap;
+}
+
+.sale-report-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+  /* slightly smaller width */
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.sale-report-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+.filter-card-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  /* light circle behind icon */
+}
+
+.rupee-card-icon {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  /* light circle behind icon */
+  font-size: 25px;
+}
+
+.sale-report-card div span {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.sale-report-card div h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+  text-align: center;
+}
+
+/* Different backgrounds - light pastel colors */
+.card-items {
+  background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+  /* light purple */
+  color: #3730a3;
+  /* darker text for contrast */
+}
+
+.card-sales {
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+  /* light green */
+  color: #166534;
+  /* darker text for contrast */
+}
+
+/* Card icon background adjustment for light cards */
+.sale-report-card .card-icon {
+  background: rgba(255, 255, 255, 0.6);
+  /* lighter icon background */
+  color: inherit;
+  /* match card text color */
+}
+
+
+.print-icon {
+  color: #2563eb;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.print-btn:hover {
+  background-color: #45a049;
+}

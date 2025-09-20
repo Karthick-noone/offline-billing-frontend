@@ -1,0 +1,169 @@
+
+.billing-receipt-page {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  background: #f9fafb;
+  align-items: flex-start;
+  height: 100vh;       
+  box-sizing: border-box;
+  overflow: hidden;    
+}
+
+.billing-editor {
+  flex: 2;
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;   
+}
+
+
+
+.billing-editor h3 {
+  margin-bottom: 10px;
+  color: #2563eb;
+}
+
+
+
+.billing-editor label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.billing-editor input,
+.billing-editor textarea {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+  resize: vertical;
+}
+
+
+
+.receipt-section1 {
+  flex: 1;
+  max-height: 100%;      
+  overflow-y: auto;      
+  padding-right: 8px;
+  box-sizing: border-box;
+}
+
+
+.receipt-container {
+  flex: 2;
+  max-width: 320px; 
+  background: #fff;
+  padding: 10px;
+  border: 1px dashed #000;
+  margin: 0 auto;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #000;
+  overflow: hidden;
+
+  /* height: 100vh;  */
+}
+
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.receipt-store-name {
+  margin: 0;
+  font-size: 20px;
+}
+
+.receipt-header p {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.receipt-divider {
+  border-top: 1px solid #000;
+  margin: 6px 0;
+}
+
+.receipt-divider.dotted {
+  border-top: 1px dotted #000;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt-table th,
+.receipt-table td {
+  text-align: left;
+  padding: 2px 0;
+  font-size: 12px;
+  max-width: 50px;
+  white-space: normal;   
+  word-wrap: break-word; 
+  overflow-wrap: anywhere; 
+}
+
+
+.receipt-table th {
+  border-bottom: 1px solid #000;
+}
+
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  margin: 4px 0;
+}
+
+.receipt-footer {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+
+
+.form-same-row {
+  display: flex;
+  gap: 20px;       
+  margin-bottom: 15px;
+}
+
+.form-same-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;      
+}
+
+
+.save-store-btn{
+  display: flex;
+  align-items: center;
+  gap:5px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  min-width: 140px;
+  text-align: center;
+  transition: 0.2s;
+  width: 100px;
+}

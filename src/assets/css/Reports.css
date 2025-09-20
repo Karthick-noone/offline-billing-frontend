@@ -1,0 +1,178 @@
+.report-container {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  padding: 20px;
+  background: #f4f7fa;
+  color: #333;
+  min-height: 100vh;
+}
+
+/* Topbar */
+.report-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+.report-topbar h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.back-btn,
+.export-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+}
+.export-btn {
+  background: #28a745;
+}
+.back-btn:hover {
+  background: #0056b3;
+}
+.export-btn:hover {
+  background: #218838;
+}
+
+/* Summary Cards */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.summary-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.summary-card h2 {
+  margin: 4px 0;
+  font-size: 1.4rem;
+}
+.summary-card p {
+  color: #777;
+  font-size: 0.9rem;
+}
+
+/* Icons */
+.icon-primary {
+  color: #007bff;
+}
+.icon-success {
+  color: #28a745;
+}
+.icon-warning {
+  color: #ffc107;
+}
+.icon-danger {
+  color: #dc3545;
+}
+.icon-info {
+  color: #17a2b8;
+}
+
+/* Grid Layout */
+.report-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+/* Filters */
+.filter-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.filter-card label {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.filter-card input {
+  width: 100%;
+  padding: 6px;
+  margin-top: 4px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+/* Bills */
+.bills-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.bill-item {
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+}
+.bill-item:last-child {
+  border-bottom: none;
+}
+.bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bill-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bill-total {
+  font-weight: bold;
+  color: #007bff;
+}
+.bill-items {
+  margin-top: 6px;
+  padding-left: 28px;
+  font-size: 0.9rem;
+  color: #555;
+}
+.bill-item-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Right Section */
+.top-products-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.top-product-item {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0;
+}
+.rank {
+  font-weight: bold;
+  color: #007bff;
+}
+
+/* No Data */
+.no-data {
+  text-align: center;
+  color: #888;
+  padding: 12px 0;
+}

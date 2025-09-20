@@ -1,0 +1,916 @@
+/* Page Layout */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  background: #f5f7fa;
+}
+
+.topbar {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 20px;
+  background-color: #ebebeb;
+  color: black;
+  font-weight: 600;
+  /* border-radius: 0 0 6px 6px; */
+  flex-shrink: 0;
+  border-bottom: 1px solid #ddd;
+  padding-left: 50px;
+}
+
+.topbar-link {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: background 0.2s;
+  font-size: 16px;
+}
+
+.topbar-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.topbar-link.active {
+  background: none;         /* remove background */
+  color: #0852a7;           /* keep the blue text */
+  text-decoration: underline; /* add underline */
+  text-underline-offset: 10px; /* optional: add spacing below text */
+  font-weight: 600;         /* make it stand out */
+}
+
+/* Container below topbar for sidebar + main content */
+.content-row {
+  display: flex;
+  flex: 1;
+  /* take remaining height */
+  overflow: hidden;
+  padding: 5px 0 5px 10px;
+  background-color: #ebebeb;
+
+}
+
+.sidebar-menu {
+  width: 220px;
+  background-color: white;
+  color: black;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 90vh;
+  /* full viewport height */
+  /* padding: 10px; */
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding:0 10px 0 10px;
+  position: relative;
+}
+
+/* Add Item button */
+.add-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #2563eb;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Search container */
+.search-container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 2px;
+}
+
+.search-container input {
+  flex: 1;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+}
+
+.close-search {
+  cursor: pointer;
+
+}
+
+.search-icon {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.add-btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* .side-menu-items {
+  list-style: none;
+  padding: 0;
+}
+
+.side-menu-items li {
+  padding: 10px 10px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 14px;
+}
+
+.side-menu-items li:hover {
+  background-color: #dadada;
+  width: 100%;
+} */
+
+.side-menu-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  /* take remaining space under search */
+  overflow: hidden;
+  /* prevent wrapper overflow */
+  margin-top: 10px;
+}
+
+/* Common header */
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-weight: 600;
+
+  border-radius: 6px 6px 0 0;
+}
+
+.col-item-head {
+  flex: 2;
+  font-size: 13px;
+}
+
+.col-qnt-head {
+  flex: 1;
+  font-size: 13px;
+
+}
+
+/* Columns */
+.col-item {
+  flex: 3;
+  font-size: 13px;
+}
+
+.col-qnt {
+  flex: 1;
+  font-size: 13px;
+}
+
+.col-stock {
+  flex: 1;
+  font-size: 13px;
+}
+
+.side-menu-items {
+  flex: 1;
+  /* fill remaining wrapper height */
+  overflow-y: auto;
+  /* scroll if too many items */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Slim scrollbar for UL */
+.side-menu-items::-webkit-scrollbar {
+  width: 6px;
+}
+
+.side-menu-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side-menu-items::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+
+
+/* Firefox */
+.side-menu-items {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.menu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+
+  cursor: pointer;
+  /* transition: 0.2s; */
+}
+
+.menu-row:hover {
+  background: #dadada;
+}
+
+/* 3-dot icon */
+.dots-icon {
+  cursor: pointer;
+}
+
+.add-item-title {
+  font-size: 14px;
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.item-type-toggle button {
+  margin-right: 8px;
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  background: #f0f0f0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.item-type-toggle button.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.close-btn {
+  cursor: pointer;
+}
+
+/* Form */
+.add-item-form {
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.form-row input,
+.form-row select {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.unit-btn,
+.assign-btn {
+  background: #e0e6f5;
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.save-btn {
+  background: #2563eb;
+  color: #fff;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+
+/* Main content */
+.main-content {
+  flex: 1;
+  padding: 0 15px 0 15px;
+  overflow-y: auto;
+}
+
+/* Main Form */
+.add-item-form-unique {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #fff;
+  padding: 25px;
+  /* border-radius: 10px; */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  /* max-width: 700px; */
+  margin: auto;
+}
+
+/* Form Row */
+.form-row-unique {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+/* Input wrapper with floating label */
+.input-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.input-wrapper input {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+  transition: border 0.2s;
+  box-sizing: border-box; /* include border in height */
+}
+
+/* Input focus or filled border color */
+.input-wrapper input:focus {
+  border: 1px solid #0584d8; /* blue border */
+  /* no need to change padding */
+}
+
+.input-wrapper label {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  font-size: 14px;
+  color: #888;
+  pointer-events: none;
+  transition: all 0.2s;
+}
+
+.input-wrapper.filled label,
+.input-wrapper input:focus+label {
+  top: -8px;
+  font-size: 12px;
+  color: #2563eb;
+  background: #fff;
+  padding: 0 4px;
+  
+}
+
+.price-stock-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.price-stock-row {
+  display: flex;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+.price-stock-item input {
+  padding: 12px 10px 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.price-stock-item label {
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  font-size: 14px;
+  color: #888;
+  pointer-events: none;
+  transition: all 0.2s;
+}
+
+.price-stock-item.filled label,
+.price-stock-item input:focus+label {
+  top: -8px;
+  font-size: 12px;
+  color: #2563eb;
+  background: #fff;
+  padding: 0 4px;
+}
+
+
+/* Dropdown menu */
+.category__menu {
+  z-index: 9999 !important;
+  /* avoid clipping */
+  font-size: 14px;
+}
+
+
+/* Unit & Code buttons */
+.unit-btn-unique {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  min-width: 140px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.unit-btn-unique:hover {
+  background: #1e40af;
+}
+
+/* Price & Stock Section */
+.price-stock-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.price-stock-section span {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+
+.price-stock-item input,
+.price-stock-item select {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* Footer Save Button */
+.form-footer-unique {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Backdrop */
+.popup-backdrop-unique {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  /* transparent so only card is visible */
+  z-index: 999;
+}
+/* Popup Card */
+.popup-card-unique {
+  position: absolute; /* make it float over other content */
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  min-width: 150px;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+  overflow: visible; /* allow overflow */
+  z-index: 1000;
+  animation: fadeInScale 0.2s ease-in-out;
+}
+
+/* Body */
+.popup-card-body-unique {
+  /* display: flex; */
+  position: relative;
+  /* flex-direction: column; */
+}
+
+/* Items */
+.popup-card-item-unique {
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  /* display: flex; */
+  /* align-items: center; */
+  gap: 5px;
+  position: absolute;
+}
+
+.item-actions-buttons{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+.pencil-icon {
+  width: 15px;
+  color: #4e73df;
+}
+.trash-icon{
+  width: 15px;
+  margin-right: 5px;
+}
+.trash-icon {
+  color: #d32f2f;
+}
+
+
+
+/* Animation */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.save-btn-unique {
+  background: #2563eb;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+  width: 100px;
+}
+
+.save-btn-unique:hover {
+  background: #1e40af;
+}
+
+/* Unit popup overlay */
+.unit-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+/* Popup content wrapper */
+.unit-popup-content {
+  background: #fff;
+  border-radius: 8px;
+  width: 350px;
+  /* reduced width */
+  max-width: 90%;
+  overflow: hidden;
+}
+
+/* Popup header with X button */
+.unit-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ccc;
+  padding: 10px;
+}
+
+/* Close button */
+.close-unit-popup {
+  cursor: pointer;
+}
+
+/* Select boxes in same row */
+.unit-select-row {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+
+/* Each select + label wrapper */
+.select-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+}
+
+.select-wrapper label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.unit-select-row select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.unit-popup {
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 400px;
+  padding: 10px;
+  /* optional, for spacing inside */
+  border-radius: 6px;
+  /* optional, rounded corners */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  /* optional, for popup effect */
+}
+
+.unit-popup input {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 100%;
+  outline: none; /* remove default outline */
+  transition: border-color 0.2s; /* smooth transition */
+}
+
+.unit-popup input:focus {
+  border-color: #4a90e2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2); 
+}
+
+
+/* Save button container to align right */
+.save-btn-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px;
+  border-top: 1px solid #ccc;
+}
+
+.save-unit-btn {
+  background: #2563eb;
+  color: #fff;
+  padding: 5px 12px 5px 12px;
+  cursor: pointer;
+  border: none;
+  /* width: 40px; */
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+
+}
+
+/* To keep both inputs in the same row */
+.price-stock-item.double-input {
+  display: flex;
+  gap: 10px;
+}
+
+.price-stock-item.double-input input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+
+/* Wrapper for two inputs in the same row */
+.stock-item.double-input {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+/* Each input takes equal space */
+.stock-item.double-input input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Focus effect */
+.stock-item.double-input input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 4px rgba(37, 99, 235, 0.3);
+}
+
+/* Header row container */
+.item-header-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 10px 30px;
+  /* row gap & column gap */
+  background: #f9fafb;
+  padding: 12px 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.highlighted-item {
+  font-weight: bold;
+  /* background-color: #ffeaa7;  */
+  /* padding: 2px 6px; */
+  border-radius: 4px;
+  color: #2d3436;
+  /* dark text */
+  font-size: 14px;
+}
+
+
+.item-header-grid span {
+  text-align: left;
+}
+
+.item-header {
+  text-align: center;
+  padding: 10px 0;
+}
+
+/* Full screen backdrop */
+.sidemenu-view-card-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  /* background: rgba(0, 0, 0, 0.35);  */
+  z-index: 1000;
+}
+
+/* Popup card */
+.sidemenu-view-card {
+  background: #fff;
+  border-radius: 8px;
+  width: 150px;
+  max-width: 90%;
+  padding: 5px 0 5px 0;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+  position: absolute;
+  /* positioned using popupPosition */
+}
+
+.active-unit,
+.active-category,
+.active-item {
+  background-color: #e0f2fe;
+  /* light blue background */
+  border-left: 3px solid #2563eb;
+  /* optional left border */
+  /* padding: 6px 12px 6px 10px; */
+}
+
+/* Header with X button */
+.sidemenu-vew-card-header {
+  display: flex;
+  justify-content: flex-end;
+  /* margin-bottom: 10px; */
+}
+
+.sidemenu-vew-card-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #333;
+}
+
+/* Body items as clickable text */
+.sidemenu-vew-card-body {
+  display: flex;
+  flex-direction: column;
+  /* gap: 5px; */
+}
+
+.sidemenu-vew-card-item {
+  cursor: pointer;
+  color: #333;
+  font-size: 14px;
+  text-decoration: none;
+  padding: 10px;
+  /* border-radius: 4px; */
+  transition: background 0.2s, color 0.2s;
+}
+
+.sidemenu-vew-card-item:hover {
+  background: #d3d3d3;
+  /* color: #1e40af; */
+}
+
+
+
+/* Optional fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.unit-form-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.unit-form-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.unit-form-label {
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #333;
+  font-size: 14px;
+}
+
+.unit-form-input {
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.btn-save {
+  background-color: #4f46e5;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-save:hover {
+  background-color: #4338ca;
+}
+
+.unit-search-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  width: 200px;
+  /* reduced width */
+}
+
+.unit-search-container input {
+  flex: 1;
+  /* keeps input filling remaining space */
+  min-width: 0;
+  /* ensures input can shrink */
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.unit-search-icon,
+.clear-unit-search-icon {
+  cursor: pointer;
+  color: #2563eb;
+  width: 16px;
+  height: 16px;
+}
