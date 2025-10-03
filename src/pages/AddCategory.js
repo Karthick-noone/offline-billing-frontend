@@ -56,41 +56,56 @@ export default function AddItemPage({ navigate }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const payload = { category_name: formData.name };
+    const payload = { category_name: formData.name.trim() };
+
+    if (!payload.category_name) {
+      setAlert({ message: "Category name cannot be empty!", type: "error" });
+      return;
+    }
 
     try {
       let res, data;
+
       if (editingCategoryId) {
+        // Update category
         res = await fetch(`${ApiUrl}/api/categories/update-categories/${editingCategoryId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
         data = await res.json();
+
         if (!res.ok) throw new Error(data.error || "Failed to update category");
 
-        setCategories(prev => prev.map(cat => cat.id === editingCategoryId ? data : cat));
+        // Update local state
+        setCategories(prev =>
+          prev.map(cat => (cat.id === editingCategoryId ? { ...cat, ...data } : cat))
+        );
         setEditingCategoryId(null);
         setAlert({ message: "Category updated successfully!", type: "success" });
       } else {
+        // Add new category
         res = await fetch(`${ApiUrl}/api/categories/add-categories`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
         data = await res.json();
+
         if (!res.ok) throw new Error(data.error || "Failed to add category");
 
         setCategories(prev => [data, ...prev]);
         setAlert({ message: "Category added successfully!", type: "success" });
       }
 
+      // Reset form
       setFormData({ name: "" });
     } catch (error) {
-      console.error(error);
-      setAlert({ message: error.message, type: "error" });
+      console.error("❌ Category submit error:", error);
+      setAlert({ message: error.message || "Operation failed", type: "error" });
     }
   };
+
 
   const handleDeleteCategory = async (categoryId) => {
     try {
@@ -243,6 +258,7 @@ export default function AddItemPage({ navigate }) {
                   value={formData.name}
                   onChange={handleChange}
                   required
+                  autoFocus
                 />
                 <label>Enter Category Name</label>
               </div>
@@ -287,7 +303,10 @@ export default function AddItemPage({ navigate }) {
               <tbody>
                 {selectedCategory && selectedCategory.items.length > 0 ? (
                   selectedCategory.items.map((item, idx) => (
-                    <tr key={item.id}>
+                    <tr key={item.id}
+                      style={{ backgroundColor: item.stock === 0 ? "#FFCECE" : "transparent" }}
+
+                    >
                       <td>{idx + 1}</td>
                       <td>{item.name}</td>
                       <td>{item.code}</td>
@@ -309,46 +328,6 @@ export default function AddItemPage({ navigate }) {
               </tbody>
             </table>
           </div>
-
-
-          {/* {popupItem && (
-            <div
-              className="popup-backdrop-unique"
-              onClick={() => setPopupItem(null)}
-            >
-              <div
-                className="popup-card-unique"
-                style={{
-                  top: popupPosition.top,
-                  left: popupPosition.left,
-                  position: "absolute",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="popup-card-body-unique">
-                  <div
-                    className="popup-card-item-unique"
-                    onClick={() => {
-                      setFormData({ name: popupItem.category_name });
-                      setEditingCategoryId(popupItem.id);
-                      setPopupItem(null);
-                    }}
-                  >
-                    <Edit2 className="pencil-icon" /> <span>Edit</span>
-                  </div>
-                  <div
-                    className="popup-card-item-unique delete"
-                    onClick={() => handleDeleteCategory(popupItem.id)}
-                  >
-                    <Trash2 className="trash-icon"
-                      onClick={() => handleDeleteCategory(popupItem.id)}
-                    />
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          )} */}
 
 
         </main>

@@ -1,0 +1,55 @@
+.shortcuts-page {
+  padding: 30px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.shortcuts-page h1 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #2e67d3;
+}
+
+.shortcuts-table {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  background-color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.shortcuts-table th,
+.shortcuts-table td {
+  padding: 12px 20px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.shortcuts-table th {
+  background-color: #2e67d3;
+  color: #fff;
+  font-size: 16px;
+}
+
+.shortcuts-table .shortcut-keys {
+  font-weight: bold;
+  color: #ff5722;
+  background-color: #f1f1f1;
+  width: 180px;
+}
+
+.shortcuts-table tr:hover td {
+  background-color: #f0f8ff;
+}
+
+.note {
+  max-width: 600px;
+  margin: 20px auto;
+  text-align: center;
+  color: #555;
+  font-size: 14px;
+}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Search, X } from "lucide-react";
 import "./../assets/css/Customers.css";
 import { ApiUrl } from "../utils/api/ApiUrl";
 
@@ -12,6 +12,7 @@ export default function Customers() {
   const [customers, setCustomers] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [customerBills, setCustomerBills] = useState([]);
+  const clearSearch = () => setSearchValue("");
 
   // Fetch all customers with aggregated info
   useEffect(() => {
@@ -37,12 +38,14 @@ export default function Customers() {
   };
 
   // Filter customers dynamically by name, mobile, or email
-  const filteredCustomers = customers.filter(
-    (c) =>
-      c.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-      c.mobile.includes(searchValue) ||
-      (c.email && c.email.toLowerCase().includes(searchValue.toLowerCase()))
-  );
+  const filteredCustomers = customers
+    .filter((c) => c.name && c.mobile) // include only customers with both name and mobile
+    .filter(
+      (c) =>
+        c.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+        c.mobile.includes(searchValue) ||
+        (c.email && c.email.toLowerCase().includes(searchValue.toLowerCase()))
+    );
 
   const totalRecords = filteredCustomers.length;
   const totalPages = Math.ceil(totalRecords / recordsPerPage);
@@ -66,12 +69,16 @@ export default function Customers() {
       <div className="customers-header">
         <span>Customer ({totalRecords})</span>
         <div className="customers-search">
+          <Search size={16} className="search-icon" />
+
           <input
             type="text"
             placeholder="Search customers by name or mobile..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
           />
+          {searchValue && <X size={16} onClick={clearSearch} className="clear-icon" />}
+
         </div>
       </div>
 
@@ -90,30 +97,32 @@ export default function Customers() {
           </thead>
           <tbody>
             {paginatedCustomers.length > 0 ? (
-              paginatedCustomers.map((c, index) => (
-                <tr key={c.id ?? index}>
-                  <td>{startIndex + index + 1}</td>
-                  <td>{c.name}</td>
-                  <td>{c.mobile}</td>
-                  <td>₹{c.totalPurchase}</td>
-                  <td>{c.bills}</td>
-                  <td>
-                    {c.lastPurchase
-                      ? new Date(c.lastPurchase).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })
-                      : "-"}
-                  </td>
-                  <td>
-                    <FileText 
-                    className="view-bill"
-                     onClick={() => fetchCustomerBills(c.mobile)}
-                    />
-                  </td>
-                </tr>
-              ))
+              paginatedCustomers
+                .filter((c) => c.name && c.mobile) // only include customers with name AND mobile
+                .map((c, index) => (
+                  <tr key={c.id ?? index}>
+                    <td>{startIndex + index + 1}</td>
+                    <td>{c.name}</td>
+                    <td>{c.mobile}</td>
+                    <td>₹{c.totalPurchase}</td>
+                    <td>{c.bills}</td>
+                    <td>
+                      {c.lastPurchase
+                        ? new Date(c.lastPurchase).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                        : "-"}
+                    </td>
+                    <td>
+                      <FileText
+                        className="view-bill"
+                        onClick={() => fetchCustomerBills(c.mobile)}
+                      />
+                    </td>
+                  </tr>
+                ))
             ) : (
               <tr>
                 <td colSpan="7" style={{ textAlign: "center" }}>
@@ -121,6 +130,7 @@ export default function Customers() {
                 </td>
               </tr>
             )}
+
           </tbody>
 
         </table>
@@ -147,10 +157,10 @@ export default function Customers() {
           >
 
             <div className="popup-header">
-        <h3>{customerBills[0]?.customer_name || "Customer"} Bills - {customerBills[0]?.customer_mobile || "-"}</h3>
+              <h3>{customerBills[0]?.customer_name || "Customer"} Bills - {customerBills[0]?.customer_mobile || "-"}</h3>
               <button onClick={() => setShowBillsPopup(false)}>×</button>
             </div>
-          
+
 
             {customerBills.length > 0 ? (
               <table className="customers-table">

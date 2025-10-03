@@ -1,6 +1,7 @@
 // src/components/GlobalAlert.js
 import React, { useEffect } from "react";
 import "./../assets/css/GlobalAlert.css";
+import { X } from "lucide-react";
 
 export default function GlobalAlert({ message, type = "success", onClose }) {
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function GlobalAlert({ message, type = "success", onClose }) {
   return (
     <div className={`global-alert ${type}`}>
       {message}
-      <span className="close-btn" onClick={onClose}>×</span>
+      <X onClick={onClose} className="alert-close-icon"/>
     </div>
   );
 }

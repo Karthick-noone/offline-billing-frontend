@@ -1,79 +1,142 @@
-.reports-page {
-  font-family: "Segoe UI", sans-serif;
-  padding: 20px;
-  background: #f9fafc;
-  min-height: 100vh;
-}
+/* TodaySalesReport.css */
 
-.stats-cards {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 20px;
-}
 
-.stats-cards .card {
-  flex: 1;
-  background: #fff;
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.stats-cards .card h3 {
-  font-size: 16px;
-  color: #555;
-  margin-bottom: 10px;
-}
-
-.stats-cards .card p {
-  font-size: 20px;
-  font-weight: bold;
-  color: #111;
-}
-
-.reports-header {
+/* Header */
+.report-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 
-.reports-header span {
-  font-size: 18px;
+.report-title {
+  font-size: 22px;
   font-weight: 600;
-  color: #333;
+  margin: 0;
+  color: #111827;
 }
 
-.reports-header input {
-  padding: 8px 12px;
+/* Controls */
+.report-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Date Filter */
+.date-filter {
+  padding: 6px 10px;
+  font-size: 14px;
   border-radius: 6px;
-  border: 1px solid #ddd;
+  border: 1px solid #d1d5db;
   outline: none;
+  transition: border-color 0.2s;
+}
+.date-filter:focus {
+  border-color: #2563eb;
 }
 
-.reports-table {
+/* Search Box with Icon */
+.search-box-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 8px;
+  color: #6b7280;
+}
+
+.search-box {
+  padding: 6px 10px 6px 30px; /* left padding for icon */
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-box:focus {
+  border-color: #2563eb;
+}
+
+/* Table */
+.report-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  margin-top: 10px;
+  table-layout: fixed;
 }
 
-.reports-table th,
-.reports-table td {
-  padding: 12px 15px;
+.report-table th,
+.report-table td {
+  padding: 10px 12px;
   text-align: left;
-  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  word-wrap: break-word;
 }
 
-.reports-table th {
-  background: #f4f6f9;
+.report-table th {
+  background-color: #f3f4f6;
+  color: #111827;
   font-weight: 600;
-  color: #444;
 }
 
-.reports-table tr:hover {
-  background: #fafafa;
+.report-table tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+.report-table tr:hover {
+  background-color: #eef2ff;
+}
+
+/* No Data Row */
+.no-data {
+  text-align: center;
+  font-style: italic;
+  color: #6b7280;
+  padding: 20px 0;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  gap: 5px;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background-color: white;
+  color: #111827;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.pagination button:hover {
+  background-color: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.pagination button.active {
+  background-color: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.pagination button:disabled {
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+  border-color: #d1d5db;
 }

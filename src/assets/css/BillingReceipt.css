@@ -9,6 +9,12 @@
   box-sizing: border-box;
   overflow: hidden;    
 }
+.cash-bill {
+  text-decoration: underline;
+  text-underline-offset: 4px; /* space between text and underline */
+  font-weight: bold;
+  font-size: 14px; /* optional, adjust as needed */
+}
 
 .billing-editor {
   flex: 2;
@@ -162,7 +168,7 @@
   border: none;
   cursor: pointer;
   font-weight: 500;
-  min-width: 140px;
+  min-width: 145px;
   text-align: center;
   transition: 0.2s;
   width: 100px;

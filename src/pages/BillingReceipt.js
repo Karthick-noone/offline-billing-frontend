@@ -1,24 +1,61 @@
 import React, { useState, useEffect } from "react";
 import "./../assets/css/BillingReceipt.css";
 import { ApiUrl } from "../utils/api/ApiUrl";
-import InvoiceReceipt from "./InvoiceReceipt";
+import InvoiceReceipt from "./Invoice";
 import { Save } from "lucide-react";
+import GlobalAlert from "../components/GlobalAlert";
 
-const EditableBilling = () => {
+const EditableBilling = ({ storeName: globalStoreName, onStoreNameUpdate }) => {
     const [storeName, setStoreName] = useState("");
     const [storeAddress, setStoreAddress] = useState("");
     const [gstin, setGstin] = useState("");
     const [phone, setPhone] = useState("");
+    const [alert, setAlert] = useState({ message: "", type: "success" });
 
     const [items, setItems] = useState([
-        { name: "Apple", qty: 2, rate: 30, unit: "kg", discount: 5, gstIncluded: 1 },
+        { name: "Biscuits", qty: 1, rate: 30, unit: "pkt", discount: 5, gstIncluded: 1 },
         { name: "Milk", qty: 1, rate: 45, unit: "ltr", discount: 0, gstIncluded: 1 },
-        { name: "Bread", qty: 3, rate: 20, unit: "pcs", discount: 0, gstIncluded: 0 },
+        { name: "Bread", qty: 1, rate: 20, unit: "pcs", discount: 0, gstIncluded: 0 },
     ]);
 
     const [discount, setDiscount] = useState(50);
     const [billNo, setBillNo] = useState(123);
     const [billTo, setBillTo] = useState("Customer Name");
+
+    useEffect(() => {
+        setStoreName(globalStoreName); // sync if changed externally
+    }, [globalStoreName]);
+
+    const handleStoreNameChange = (e) => {
+        const newName = e.target.value;
+        setStoreName(newName);
+
+        // Update global storeName immediately
+        if (onStoreNameUpdate) {
+            onStoreNameUpdate(newName);
+        }
+    };
+    const prepareInvoiceItems = (items) => {
+        return items.map((item) => {
+            const qty = Number(item.qty || 1);
+            const rate = Number(item.rate || 0);
+            const unit = item.unit;
+
+            let discount, amount;
+
+            if (unit === "g" || unit === "ml") {
+                // Use actual stored totals from backend
+                discount = Number(item.discount || 0);
+                amount = Number(item.total || item.amount || rate);
+            } else {
+                discount = Number(item.discount || 0) * qty;
+                amount = (rate * qty) - discount;
+            }
+
+            return { ...item, rate, qty, discount, amount };
+        });
+    };
+
 
     useEffect(() => {
         fetch(`${ApiUrl}/api/store/fetch-store-details`)
@@ -55,7 +92,9 @@ const EditableBilling = () => {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(data),
                 });
-                alert("Store details updated!");
+                // alert("Store details updated!");
+                setAlert({ message: "Store details updated!", type: "success" });
+
             } else {
                 // Create
                 await fetch(`${ApiUrl}/api/store/add-store-details`, {
@@ -63,11 +102,15 @@ const EditableBilling = () => {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(data),
                 });
-                alert("Store details saved!");
+                // alert("Store details saved!");
+                setAlert({ message: "Store details saved!", type: "success" });
+
             }
         } catch (err) {
             console.error(err);
-            alert("Error saving store details!");
+            // alert("Error saving store details!");
+            setAlert({ message: "Error saving store details!", type: "error" });
+
         }
     };
 
@@ -75,12 +118,12 @@ const EditableBilling = () => {
     return (
         <div className="billing-receipt-page">
             <div className="billing-editor">
-                <h3>Edit Invoice</h3>
+                <h3>Edit Receipt & Store Details</h3>
 
                 <div className="form-same-row">
                     <div className="form-same-group">
                         <label>Store Name</label>
-                        <input value={storeName} onChange={(e) => setStoreName(e.target.value)} />
+                        <input value={storeName} onChange={handleStoreNameChange} />
                     </div>
                     <div className="form-same-group">
                         <label>GST No</label>
@@ -115,10 +158,16 @@ const EditableBilling = () => {
                 phone={phone}
                 billNo={billNo}
                 customerName={billTo}
-                items={items}
+                items={prepareInvoiceItems(items)}
                 discount={discount}
-                gstIncluded={items.some(item => item.gstIncluded === 1)} // true if any item has gstIncluded=1
+                gstIncluded={items.some(item => item.gstIncluded === 1)}
+            />
 
+
+            <GlobalAlert
+                message={alert.message}
+                type={alert.type}
+                onClose={() => setAlert({ message: "", type: "success" })}
             />
         </div>
     );

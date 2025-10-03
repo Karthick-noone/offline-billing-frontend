@@ -260,6 +260,7 @@ export default function AddUnits({ navigate }) {
                   value={formData.full_name || ""}
                   onChange={(e) => setFormData(prev => ({ ...prev, full_name: e.target.value }))}
                   required
+                  autoFocus
                 />
                 <label>Enter Full Name</label>
               </div>

@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './../assets/css/Homepage.css';
 import {
-  LogIn,
   ShoppingCart,
   Package,
   FileBarChart,
@@ -10,70 +9,213 @@ import {
   DollarSign,
   Clock,
   PackageCheck,
-  Settings
+  Settings,
+  FileText,
+  CommandIcon
 } from 'lucide-react';
+import { Line, Bar } from 'react-chartjs-2';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import { ApiUrl } from '../utils/api/ApiUrl';
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend);
 
-const HomePage = ({ navigate }) => {
+const HomePage = ({ navigate, activePage, setActivePage }) => {
+  const [storeName, setStoreName] = useState('');
+  const [storeAddress, setStoreAddress] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bills, setBills] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [items, setItems] = useState([]);
+
+  // ---------------- Fetch Data ----------------
+  useEffect(() => {
+    console.log("Fetching store details...");
+    fetch(`${ApiUrl}/api/store/fetch-store-details`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("Store details:", data);
+        if (data.length > 0) {
+          const store = data[0];
+          setStoreName(store.store_name);
+          setStoreAddress(store.store_address);
+          setGstin(store.gstin);
+          setPhone(store.phone);
+        }
+      })
+      .catch(err => console.error("Error fetching store details:", err));
+  }, []);
+
+  useEffect(() => {
+    console.log("Fetching bills...");
+    fetch(`${ApiUrl}/api/bill-list/fetch-bill-details`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("Bills fetched:", data);
+        setBills(data);
+      })
+      .catch(err => console.error("Error fetching bills:", err));
+  }, []);
+
+  useEffect(() => {
+    console.log("Fetching customers...");
+    fetch(`${ApiUrl}/api/customers/fetch-customers`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("Customers fetched:", data);
+        setCustomers(data);
+      })
+      .catch(err => console.error("Error fetching customers:", err));
+  }, []);
+
+  useEffect(() => {
+    console.log("Fetching items...");
+    fetch(`${ApiUrl}/api/items/fetch-items`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("Items fetched:", data);
+        setItems(data);
+      })
+      .catch(err => console.error("Error fetching items:", err));
+  }, []);
+
+  // ---------------- Stats ----------------
+  const today = new Date().toISOString().split("T")[0];
+  const todaySales = bills
+    .filter(b => b.created_at && b.created_at.startsWith(today))
+    .reduce((sum, b) => sum + Number(b.net_amount), 0);
+
+    // Total Sales This Month
+const monthStart = new Date();
+monthStart.setDate(1);
+const monthStartISO = monthStart.toISOString().split("T")[0];
+
+const monthSales = bills
+  .filter(b => b.created_at && b.created_at >= monthStartISO)
+  .reduce((sum, b) => sum + Number(b.net_amount), 0);
+
+
+  const pendingBills = bills.filter(b => b.status && b.status === 'pending').length;
 
   const statsCards = [
-    { title: 'Today Sales', value: '₹12,500', icon: DollarSign, bgColor: '#dcfce7', iconColor: '#15803d' },
-    { title: 'Total Customers', value: 120, icon: Users, bgColor: '#e0f2ff', iconColor: '#1d4ed8' },
-    { title: 'Products in Stock', value: 320, icon: PackageCheck, bgColor: '#ede9fe', iconColor: '#7c3aed' },
-    { title: 'Pending Bills', value: 5, icon: Clock, bgColor: '#fff7ed', iconColor: '#ea580c' }
+    { title: 'Today Sales', value: `₹${todaySales}`, icon: DollarSign, bgColor: '#dcfce7', iconColor: '#15803d' },
+    { title: 'Total Customers', value: customers.length, icon: Users, bgColor: '#e0f2ff', iconColor: '#1d4ed8' },
+    { title: 'Products in Stock', value: items.length, icon: PackageCheck, bgColor: '#ede9fe', iconColor: '#7c3aed' },
+  { title: 'This Month Sales', value: `₹${monthSales}`, icon: Clock, bgColor: '#fff7ed', iconColor: '#ea580c' }
   ];
 
   const actionCards = [
     { title: 'Quick Billing', description: 'Start billing customers', icon: ShoppingCart, page: 'billing', bgColor: '#dcfce7', iconColor: '#15803d' },
     { title: 'Manage Products', description: 'View and manage inventory', icon: Package, page: 'AddItem', bgColor: '#ede9fe', iconColor: '#7c3aed' },
-    { title: 'View Reports', description: 'Access analytics', icon: FileBarChart, page: 'reports', bgColor: '#fff7ed', iconColor: '#ea580c' },
-    { title: 'Settings', description: 'Manage store & password', icon: Settings, page: 'Settings', bgColor: '#e0f2ff', iconColor: '#1d4ed8' }
+    { title: 'View Bills', description: 'Access analytics', icon: FileText, page: 'Bills', bgColor: '#fff7ed', iconColor: '#ea580c' },
+    { title: 'Shortcuts', description: 'Find out shortcuts', icon: CommandIcon, page: 'ShortcutsPage', bgColor: '#e0f2ff', iconColor: '#1d4ed8' }
   ];
 
-  const recentSales = [
-    { id: 101, customer: 'Karthick', total: '₹1,200', date: '13 Sep 2025' },
-    { id: 102, customer: 'Arun', total: '₹800', date: '13 Sep 2025' },
-    { id: 103, customer: 'Priya', total: '₹2,500', date: '12 Sep 2025' },
-    { id: 104, customer: 'Ramesh', total: '₹1,050', date: '12 Sep 2025' },
-    { id: 105, customer: 'Sita', total: '₹1,800', date: '11 Sep 2025' },
-    { id: 106, customer: 'Ravi', total: '₹950', date: '11 Sep 2025' },
-    { id: 107, customer: 'Meena', total: '₹1,400', date: '10 Sep 2025' }
-  ];
+
+  // ---------------- Charts ----------------
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    return d.toISOString().split('T')[0];
+  }).reverse();
+
+  const salesData = last7Days.map(day =>
+    bills
+      .filter(b => b.created_at && b.created_at.startsWith(day))
+      .reduce((sum, b) => sum + Number(b.net_amount), 0)
+  );
+
+  const dailySalesChart = {
+    labels: last7Days.map(d => new Date(d).toLocaleDateString()),
+    datasets: [
+      {
+        label: 'Daily Sales',
+        data: salesData,
+        borderColor: '#1d4ed8',
+        backgroundColor: 'rgba(29, 78, 216, 0.2)',
+        tension: 0.3
+      }
+    ]
+  };
+
+  // Top Selling Products
+  const productSalesMap = {};
+  bills.forEach(bill => {
+    if (bill.items && Array.isArray(bill.items)) {
+      bill.items.forEach(item => {
+        productSalesMap[item.name] = (productSalesMap[item.name] || 0) + Number(item.qty);
+      });
+    }
+  });
+
+  const topProducts = Object.entries(productSalesMap)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  const topProductsChart = {
+    labels: topProducts.map(p => p[0]),
+    datasets: [
+      {
+        label: 'Units Sold',
+        data: topProducts.map(p => p[1]),
+        backgroundColor: '#7c3aed'
+      }
+    ]
+  };
+
+
+  // Aggregate sales by category
+const categorySalesMap = {};
+bills.forEach(bill => {
+  if (bill.items && Array.isArray(bill.items)) {
+    bill.items.forEach(item => {
+      const category = item.category_name || "Uncategorized"; // use category_name from your item data
+      categorySalesMap[category] = (categorySalesMap[category] || 0) + Number(item.qty * item.rate);
+    });
+  }
+});
+
+// Prepare chart data
+const categories = Object.keys(categorySalesMap);
+const categorySalesChart = {
+  labels: categories,
+  datasets: [
+    {
+      label: 'Sales by Category',
+      data: categories.map(cat => categorySalesMap[cat]),
+      backgroundColor: categories.map((_, i) => `hsl(${i * 60}, 70%, 50%)`)
+    }
+  ]
+};
 
   return (
     <div className="homepage-container">
-
       {/* Header */}
       <header className="homepage-header">
-        {/* <div className="header-left"> */}
-          <div className="logo">
-            <Store size={32} color="#333" />
-          </div>
-          <div>
-            <h1>Pandian Stores</h1>
-            {/* <p>Supermarket Billing System</p> */}
-          </div>
-        {/* </div> */}
+        {/* <div className="logo"><Store size={32} color="#333" /></div> */}
+        <div>
+          <h1>Admin Dashboard</h1>
+          {/* <h1>{storeName || 'Store Dashboard'}</h1> */}
+        </div>
       </header>
 
-      {/* Stats Section */}
+      {/* Stats */}
       <section className="stats-section">
         {statsCards.map((card, idx) => {
           const Icon = card.icon;
           return (
             <div key={idx} className="stats-card" style={{ backgroundColor: card.bgColor }}>
-              <div className="stats-icon">
-                <Icon size={28} color={card.iconColor} />
-              </div>
+              <div className="stats-icon"><Icon size={28} color={card.iconColor} /></div>
               <div className="stats-info">
-                <h3>{card.value}</h3>
                 <p>{card.title}</p>
+                <h3>{card.value}</h3>
+
               </div>
             </div>
           );
         })}
       </section>
 
-      {/* Quick Action Cards */}
+      {/* Quick Actions */}
       <section className="actions-section">
         <h3>Quick Actions</h3>
         <div className="cards-container">
@@ -86,45 +228,30 @@ const HomePage = ({ navigate }) => {
                 style={{ backgroundColor: card.bgColor }}
                 onClick={() => navigate(card.page)}
               >
-                <div className="icon-wrapper">
-                  <Icon size={32} color={card.iconColor} />
-                </div>
+                <div className="icon-wrapper"><Icon size={32} color={card.iconColor} /></div>
                 <div>
-                <h3>{card.title}</h3>
-                <p>{card.description}</p>
-              </div>
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Recent Sales Table */}
-      <section className="recent-activity">
-        <h3>Recent Sales</h3>
-        <div className="table-wrapper">
-          <table className="recent-table">
-            <thead>
-              <tr>
-                <th>Bill ID</th>
-                <th>Customer</th>
-                <th>Total</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentSales.map(sale => (
-                <tr key={sale.id}>
-                  <td>{sale.id}</td>
-                  <td>{sale.customer}</td>
-                  <td>{sale.total}</td>
-                  <td>{sale.date}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Charts */}
+      <section className="charts-section">
+        <div className="chart-card">
+          <h4>Daily Sales (Last 7 Days)</h4>
+          {bills.length > 0 && <Line data={dailySalesChart} options={{ maintainAspectRatio: false }} />}
+        </div>
+        <div className="chart-card">
+          <h4>Top Selling Products</h4>
+          {Object.keys(productSalesMap).length > 0 && <Bar data={topProductsChart} options={{ maintainAspectRatio: false }} />}
         </div>
       </section>
+
+
 
     </div>
   );

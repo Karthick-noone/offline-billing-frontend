@@ -24,16 +24,43 @@
 .sidebar-header {
   display: flex;
   align-items: center;
-  padding: 25px;
+  padding: 25px 2px 25px 15px;
 }
 
 .sidebar-logo {
   display: flex;
+  /* same row: logo + name */
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
   font-family: "Poppins", sans-serif;
-  font-weight: 600;
+  font-weight: bold;
   font-size: 16px;
+  /* gap: 10px; */
+font-family: "Latha", "Nirmala UI", "Arial Unicode MS", sans-serif;
+
+   font-weight: 900;
+  background: linear-gradient(to right, #d4b504, #f7561c);
+  /* yellow to red */
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  /* for Firefox */
+  text-fill-color: transparent;
+  /* space between logo and name */
+}
+
+.animated-name-wrapper {
+  overflow: hidden;
+  max-width: 140px;
+  /* adjust based on sidebar width */
+}
+
+.animated-name {
+  display: inline-block;
+  white-space: normal;
+  /* allow wrapping */
+  word-break: break-word;
+  /* break long words */
 }
 
 /* Menu */
@@ -41,7 +68,7 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  
+
 }
 
 .menu li {
@@ -53,11 +80,12 @@
   cursor: pointer;
   transition: background 0.2s;
 }
+
 /* Tooltip box */
 .sidebar.collapsed .menu li:hover::after {
   content: attr(data-label);
   position: absolute;
-  left: 77px;   
+  left: 77px;
   top: 50%;
   transform: translateY(-50%);
   background: #0c1a31;
@@ -75,7 +103,7 @@
 .sidebar.collapsed .menu li:hover::before {
   content: "";
   position: absolute;
-  left: 65px; 
+  left: 65px;
   top: 50%;
   transform: translateY(-50%);
   border-width: 6px;
@@ -91,9 +119,10 @@
 .menu li.active {
   background: #302a4b;
   font-weight: 600;
-  border-left: 4px solid red; 
+  border-left: 4px solid red;
   padding: 12px 10px;
 }
+
 
 /* Icon stays fixed */
 .menu-icon {
@@ -139,6 +168,7 @@
   border: none;
   border-radius: 4px;
 }
+
 .sidebar-toggle-btn:hover {
   background: #374151;
 }
@@ -149,7 +179,8 @@
 .sidebar-close-button {
   position: absolute;
   top: 5px;
-  right: -20px; /* outside the sidebar */
+  right: -20px;
+  /* outside the sidebar */
   background: #0c1a31;
   color: #fff;
   width: 36px;
@@ -163,4 +194,86 @@
   outline: none;
   border: none;
   border-radius: 10px;
+}
+
+
+.sidebar-footer {
+  margin-top: auto;
+  /* push to bottom */
+  padding: 10px;
+  /* background: #302a4b;  */
+  /* border-radius: 8px; */
+  /* margin: 10px; */
+}
+
+.sale-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* start content left, chevron right */
+  cursor: pointer;
+  color: #fff;
+  font-weight: 500;
+  padding: 8px 12px;
+  transition: background 0.3s;
+  border-radius: 6px;
+  background: #42396b;
+
+}
+.sidebar.collapsed .sale-menu {
+
+  padding: 8px 6px;
+
+}
+/* .sale-menu:hover {
+  background: #42396b; 
+} */
+
+
+
+.menu-start {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sale-menu .menu-icon {
+  color: #fff;
+}
+
+.sale-menu .menu-label {
+  color: #fff;
+}
+
+.chevron-icon {
+  color: #fff;
+  display: flex;
+  align-items: center;
+}
+/* Tooltip box for footer */
+.sidebar.collapsed .sale-menu:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 77px;
+  bottom: 12px; /* place near footer */
+  background: #0c1a31;
+  color: #fff;
+  padding: 6px 8px 8px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 13px;
+  opacity: 0.95;
+  z-index: 10;
+  border: none;
+}
+
+/* Tooltip arrow for footer */
+.sidebar.collapsed .sale-menu:hover::before {
+  content: "";
+  position: absolute;
+  left: 65px;
+  bottom: 22px; /* align arrow with tooltip box */
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent #0c1a31 transparent transparent;
 }

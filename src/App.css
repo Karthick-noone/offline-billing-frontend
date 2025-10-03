@@ -20,6 +20,17 @@
   background-color: rgba(0,0,0,0.2); /* light thumb */
   border-radius: 3px;
 }
+/* Hide default browser password eye icon */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-password-eye,
+input[type="password"]::-webkit-textfield-decoration-container {
+    display: none;
+}
+
+input[type="password"] {
+    -webkit-text-security: disc; /* optional, ensures bullets */
+}
 
 
 html, body, #root {

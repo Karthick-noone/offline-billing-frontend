@@ -1,94 +1,86 @@
-// src/pages/Login.js
-import React, { useState } from 'react';
-import { Store, Lock, User } from 'lucide-react';
+import React, { useState } from "react";
 import './../assets/css/Login.css';
+import { X, Eye, EyeOff, Lock } from "lucide-react";
+import { ApiUrl } from "../utils/api/ApiUrl";
+import GlobalAlert from "../components/GlobalAlert";
 
-const Login = ({ navigate, onLogin }) => {
-  const [formData, setFormData] = useState({ username: '', password: '' });
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+const Login = ({ onLogin, onClose }) => {
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [alert, setAlert] = useState({ message: "", type: "success" });
 
-  const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    setError('');
 
-    setTimeout(() => {
-      // Simple demo validation
-      if (formData.username === 'admin' && formData.password === 'admin123') {
-        onLogin({ username: formData.username });
+    try {
+      const res = await fetch(`${ApiUrl}/api/store/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        onLogin(data.user); // this will close overlay and navigate
       } else {
-        setError('Invalid username or password. Try admin/admin123');
+        // alert(data.message || "Incorrect password!");
+        setAlert({ message: data.message || "Incorrect password!", type: "error" });
+
       }
-      setIsLoading(false);
-    }, 500);
+    } catch (err) {
+      console.error(err);
+      // alert("Something went wrong!");
+      setAlert({ message: "Something went wrong!", type: "error" });
+
+    }
   };
+
+
 
   return (
-    <>
-    
-        <button className="back-btn" onClick={ ()=> navigate('home')}>Home</button>
-   
-    <div className="login-container">
-        
-      <div className="login-box">
-        <div className="login-logo">
-          <Store size={48} color="#fff" />
+    <div className="login-overlay">
+      <form className="login-form" onSubmit={handleSubmit}>
+        <button type="button" className="close-btn" onClick={onClose}>
+          <X size={20} />
+        </button>
+        <h2>Admin Login</h2>
+        <div className="password-label-group">
+          <Lock className="lock-icon" size={18} />
+          <label>Password</label>
         </div>
-        <h1>Pandian Stores</h1>
-        <h3>Admin Login</h3>
-        <p>Professional billing & inventory system</p>
+        <div className="input-group">
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <div className="input-group">
-            <label>Username</label>
-            <div className="input-icon">
-              <User size={16} />
-              <input
-                type="text"
-                name="username"
-                value={formData.username}
-                onChange={handleChange}
-                placeholder="admin"
-                required
-              />
-            </div>
+
+          <div className="password-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoFocus
+              placeholder="Enter your password"
+            />
+            <span
+              className="eye-icon"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+            </span>
           </div>
 
-          <div className="input-group">
-            <label>Password</label>
-            <div className="input-icon">
-              <Lock size={16} />
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="admin123"
-                required
-              />
-            </div>
-          </div>
+        </div>
 
-          {error && <p className="error-text">{error}</p>}
+        <button type="submit" className="login-btn">Login</button>
+      </form>
 
-          <button type="submit" disabled={isLoading}>
-            {isLoading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
+      <GlobalAlert
+        message={alert.message}
+        type={alert.type}
+        onClose={() => setAlert({ message: "", type: "success" })}
+      />
 
-        {/* <div className="demo-credentials">
-          <p>Demo Credentials</p>
-          <p>Username: <code>admin</code></p>
-          <p>Password: <code>admin123</code></p>
-        </div> */}
-      </div>
     </div>
-     </>
   );
 };
 

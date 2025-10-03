@@ -18,7 +18,7 @@ export default function AddItemPage({ navigate }) {
     purchasePrice: "",
     stock: "",
     minStock: "",
-    discount: "",
+    discount: 0,
     full_name: "",
     short_name: ""
   });
@@ -28,6 +28,7 @@ export default function AddItemPage({ navigate }) {
   const [items, setItems] = useState([]);
   const [popupItem, setPopupItem] = useState(null);
   const [unitPopupOpen, setUnitPopupOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -39,6 +40,24 @@ export default function AddItemPage({ navigate }) {
   const popupRef = useRef(null);
   const [alert, setAlert] = useState({ message: "", type: "success" });
   const [editingUnitId, setEditingUnitId] = useState(null);
+  const dropdownRef = useRef(null);
+  const nameInputRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const outOfStockItems = items.filter(item => item.stock <= item.min_stock);
 
   useEffect(() => {
     // Categories
@@ -92,9 +111,10 @@ export default function AddItemPage({ navigate }) {
 
     setFormData(prev => ({
       ...prev,
-      discount: purchase - sale
+      discount: purchase && sale ? purchase - sale : 0
     }));
   }, [formData.purchasePrice, formData.salePrice]);
+
 
   const handleAddNewUnit = async (e) => {
     e.preventDefault();
@@ -126,28 +146,33 @@ export default function AddItemPage({ navigate }) {
   };
 
 
-
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!formData.name) return;
+
+    // Compute discount
+    const purchase = parseFloat(formData.purchasePrice) || 0;
+    const sale = parseFloat(formData.salePrice) || 0;
+    const discount = purchase && sale ? purchase - sale : 0;
 
     const payload = {
       name: formData.name,
       hsn: formData.hsn,
       code: formData.code,
       category_id: formData.category_id,
-      unit_id: selectedUnit.base ? selectedUnit.base : null,
-      sale_price: formData.salePrice,
-      purchase_price: formData.purchasePrice,
+      unit_id: selectedUnit.base || null,
+      sale_price: sale,
+      purchase_price: purchase,
       stock: formData.stock,
       min_stock: formData.minStock,
-      discount: formData.discount,
+      discount: discount,
     };
 
     try {
       let res, data;
 
       if (editingItemId) {
+        // Update item
         res = await fetch(`${ApiUrl}/api/items/update-items/${editingItemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -156,20 +181,14 @@ export default function AddItemPage({ navigate }) {
         data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to update item");
 
-        // Update items array
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingItemId ? data : item))
+        // Update local state
+        setItems(prev =>
+          prev.map(item => (item.id === editingItemId ? data : item))
         );
-
-        // **Update selected item if it was the one edited**
-        if (selectedItem && selectedItem.id === editingItemId) {
-          setSelectedItem(data);
-        }
-
         setAlert({ message: "Item updated successfully!", type: "success" });
         setEditingItemId(null);
-      }
-      else {
+      } else {
+        // Add new item
         res = await fetch(`${ApiUrl}/api/items/add-items`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -178,11 +197,15 @@ export default function AddItemPage({ navigate }) {
         data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to add item");
 
-        // Add new item to state
-        setItems((prev) => [data, ...prev]);
+        // Refetch all items to get unit_name and keep state in sync
+        const itemsRes = await fetch(`${ApiUrl}/api/items/fetch-items`);
+        const itemsData = await itemsRes.json();
+        if (!itemsRes.ok) throw new Error(itemsData.error || "Failed to fetch items");
 
+        setItems(itemsData);
         setAlert({ message: "Item added successfully!", type: "success" });
-        // Fetch updated categories immediately
+
+        // Refetch categories if needed
         const catRes = await fetch(`${ApiUrl}/api/categories/fetch-categories`);
         const catData = await catRes.json();
         if (!catRes.ok) throw new Error(catData.error || "Failed to fetch categories");
@@ -203,9 +226,10 @@ export default function AddItemPage({ navigate }) {
         discount: "",
       });
       setSelectedUnit({ base: "" });
+      nameInputRef.current?.focus();
+
 
     } catch (error) {
-      console.error(error);
       setAlert({ message: error.message || "Operation failed", type: "error" });
     }
   };
@@ -309,48 +333,106 @@ export default function AddItemPage({ navigate }) {
     }
   };
 
-const handleNumberChange = (field) => (e) => {
-  let value = e.target.value;
+  const handleNumberChange = (field) => (e) => {
+    let value = e.target.value.replace(/[^0-9.]/g, ""); // allow only numbers and decimals
+    if (value !== "") value = Number(value);
+    else value = "";
 
-  // Remove invalid characters
-  value = value.replace(/[^0-9]/g, "");
+    setFormData((prev) => {
+      const updated = { ...prev, [field]: value };
 
-  // Convert to number if not empty
-  if (value !== "") value = Number(value);
+      // Auto-update salePrice when purchasePrice changes
+      if (field === "purchasePrice") {
+        updated.salePrice = value; // always follow purchasePrice
+      }
 
-  setFormData((prev) => {
-    const updated = { ...prev, [field]: value };
+      // Auto-update discount
+      if (updated.salePrice !== "" && updated.purchasePrice !== "") {
+        updated.discount = updated.purchasePrice - updated.salePrice;
+      } else {
+        updated.discount = 0;
+      }
 
-    // Validation rules
-    if (field === "purchasePrice" && prev.salePrice && value < prev.salePrice) {
-      updated.purchasePrice = prev.salePrice; // prevent sale < purchase
-      updated.discount = 0;
-    } else if (field === "salePrice" && prev.purchasePrice && value > prev.purchasePrice) {
-      updated.salePrice = prev.purchasePrice; // prevent purchase > sale
-      updated.discount = 0;
-    } else if (field === "minStock" && prev.stock && value > prev.stock) {
-      updated.minStock = prev.stock; // prevent minStock > stock
-    }
+      return updated;
+    });
+  };
 
-    // Auto-update discount
-    if (updated.salePrice && updated.purchasePrice) {
-      updated.discount = updated.salePrice - updated.purchasePrice;
-    }
+  const categoryOptions = React.useMemo(() => [
+    { value: "", label: "Select Category" },
+    ...categories.map(cat => ({ value: cat.id, label: cat.category_name }))
+  ], [categories]);
 
-    return updated;
-  });
-};
+  const selectedCategory = React.useMemo(() => {
+    return formData.category_id
+      ? categoryOptions.find(cat => cat.value === formData.category_id)
+      : categoryOptions[0];
+  }, [formData.category_id, categoryOptions]);
 
 
+  const unitOptions = React.useMemo(() => [
+    { value: "__add_new__", label: "Add New Unit" },
+    { value: "", label: "Select Unit" },
+    ...units.map(u => ({ value: u.id, label: u.full_name }))
+  ], [units]);
+
+  const selectedUnitOption = React.useMemo(() => {
+    return selectedUnit.base
+      ? unitOptions.find(u => u.value === selectedUnit.base)
+      : unitOptions[1]; // default "Select Unit"
+  }, [selectedUnit.base, unitOptions]);
 
   return (
     <div className="page-container">
 
       {/* Topbar */}
       <header className="topbar">
-        <span className="topbar-link active" onClick={() => navigate("AddItemForm")}>PRODUCTS</span>
+        <span className="topbar-link active" onClick={() => navigate("AddItem")}>PRODUCTS</span>
         <span className="topbar-link" onClick={() => navigate("AddCategory")}>CATEGORY</span>
         <span className="topbar-link" onClick={() => navigate("AddUnits")}>UNITS</span>
+
+
+        <div className="out-of-stock-select" ref={dropdownRef}>
+          <div
+            className="dropdown-btn"
+            onClick={() => setDropdownOpen(prev => !prev)}
+            style={{
+              backgroundColor: outOfStockItems.length > 0 ? "#ff4d4f" : "#2d7a2d",
+              color: "#fff"
+            }}
+          >
+            {outOfStockItems.length > 0 ? (
+              <>
+                Out of Stock: {outOfStockItems.length}
+                <span className="dropdown-arrow">▼</span>
+              </>
+            ) : (
+              "All items in stock!"
+            )}
+          </div>
+
+
+          {dropdownOpen && outOfStockItems.length > 0 && (
+            <ul className="dropdown-menu">
+              {outOfStockItems.map(item => (
+                <li key={item.id} className="dropdown-item">
+                  <span className="item-name">{item.name}</span>
+                  <span className="item-min-stock">
+                    {Number(item.stock) === 0
+                      ? "Sold Out"
+                      : Number(item.stock) % 1 === 0
+                        ? Number(item.stock) // whole number → no decimals
+                        : Number(item.stock).toFixed(2) // has decimals → 2 digits
+                    } {item.stock > 0 ? item.unit_name : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+          )}
+        </div>
+
+
+
       </header>
 
       <div className="content-row">
@@ -385,59 +467,90 @@ const handleNumberChange = (field) => (e) => {
               <span className="col-qnt-head">STOCK</span>
               <span className="col-qnt-head">ACTIONS</span>
             </div>
-            <ul className="side-menu-items">
-              {items.length > 0 ? (
-                items.map((item, idx) => {
-                  // If no item is active yet, set the first item as active
-                  if (!activeItemId && idx === 0) {
-                    setActiveItemId(item.id);
-                    setSelectedItem(item);
-                  }
 
-                  return (
-                    <li
-                      key={item.id}
-                      className={`menu-row ${activeItemId === item.id ? "active-item" : ""}`}
-                      onClick={() => {
-                        setActiveItemId(item.id);
-                        setSelectedItem(item);
-                      }}
-                    >
-                      <span className="col-item">{idx + 1}. {item.name}</span>
-                      <span className="col-stock">{item.stock || 0}</span>
-                      <div className="item-actions-buttons" onClick={(e) => e.stopPropagation()}>
-                        <Edit2
-                          className="pencil-icon"
-                          size={18}
-                          onClick={() => {
-                            setFormData({
-                              name: item.name || "",
-                              hsn: item.hsn || "",
-                              code: item.code || "",
-                              category_id: item.category_id || "",
-                              unit_id: item.unit_id || "",
-                              salePrice: item.sale_price || "",
-                              purchasePrice: item.purchase_price || "",
-                              stock: item.stock || "",
-                              minStock: item.min_stock || "",
-                              discount: item.discount || "",
-                            });
-                            setSelectedUnit({
-                              base: item.unit_id || "",
-                              full_name: item.unit_name || "",
-                            });
-                            setEditingItemId(item.id);
+            <ul className="side-menu-items">
+              {(items.filter(item =>
+                !searchValue || item.name.toLowerCase().includes(searchValue.toLowerCase())
+              )).length > 0 ? (
+                items
+                  .filter(item =>
+                    !searchValue || item.name.toLowerCase().includes(searchValue.toLowerCase())
+                  )
+                  .map((item, idx) => {
+                    // Set first item active if none active
+                    if (!activeItemId && idx === 0) {
+                      setActiveItemId(item.id);
+                      setSelectedItem(item);
+                    }
+
+                    return (
+                      <li
+                        key={item.id}
+                        className={`menu-row 
+              ${activeItemId === item.id ? "active-item" : ""} 
+              ${Number(item.stock) <= Number(item.min_stock) ? "low-stock" : ""}`}
+                        onClick={() => {
+                          setActiveItemId(item.id);
+                          setSelectedItem(item);
+                        }}
+                      >
+
+                        <span className="col-item">{idx + 1}. {item.name}</span>
+                        <span
+                          className="col-stock"
+                          style={{
+                            color: item.stock > 0 ? "" : "red",
+                            fontSize: item.stock > 0 ? "" : "11px",
                           }}
-                        />
-                        <Trash2
-                          className="trash-icon"
-                          size={18}
-                          onClick={() => handleDeleteItem(item.id)}
-                        />
-                      </div>
-                    </li>
-                  );
-                })
+                        >
+                          {Number(item.stock) === 0
+                            ? "Sold Out"
+                            : Number(item.stock) % 1 === 0
+                              ? Number(item.stock) // whole number → no decimals
+                              : Number(item.stock).toFixed(2) // has decimals → 2 digits
+                          }{" "}
+                          {item.stock > 0
+                            ? units.find((u) => u.id === item.unit_id)?.short_name || ""
+                            : ""}
+                        </span>
+
+
+                        <div
+                          className="item-actions-buttons"
+                          onClick={(e) => e.stopPropagation()} // prevent li onClick when editing/deleting
+                        >
+                          <Edit2
+                            className="pencil-icon"
+                            size={18}
+                            onClick={() => {
+                              setFormData({
+                                name: item.name || "",
+                                hsn: item.hsn || "",
+                                code: item.code || "",
+                                category_id: item.category_id || "",
+                                unit_id: item.unit_id || "",
+                                salePrice: item.sale_price || "",
+                                purchasePrice: item.purchase_price || "",
+                                stock: item.stock || "",
+                                minStock: item.min_stock || "",
+                                discount: item.discount || "",
+                              });
+                              setSelectedUnit({
+                                base: item.unit_id || "",
+                                short_name: item.unit_name || "",
+                              });
+                              setEditingItemId(item.id);
+                            }}
+                          />
+                          <Trash2
+                            className="trash-icon"
+                            size={18}
+                            onClick={() => handleDeleteItem(item.id)}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })
               ) : (
                 <li className="menu-row no-items">No items found</li>
               )}
@@ -448,92 +561,43 @@ const handleNumberChange = (field) => (e) => {
           </div>
         </aside>
 
-        {/* {popupItem && (
-          <div
-            className="popup-backdrop-unique"
-            onClick={() => setPopupItem(null)}
-          >
-            <div
-              className="popup-card-unique"
-              style={{
-                top: popupPosition.top,
-                left: popupPosition.left,
-                position: "absolute",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="popup-card-body-unique">
-                <div
-                  className="popup-card-item-unique"
-                  onClick={() => {
-                    setFormData({
-                      name: popupItem.name || "",
-                      hsn: popupItem.hsn || "",
-                      code: popupItem.code || "",
-                      category_id: popupItem.category_id || "",
-                      unit_id: popupItem.unit_id || "",          // for formData
-                      salePrice: popupItem.sale_price || "",
-                      purchasePrice: popupItem.purchase_price || "",
-                      stock: popupItem.stock || "",
-                      minStock: popupItem.min_stock || "",
-                      discount: popupItem.discount || "",
-                    });
-
-                    // Also update selectedUnit for the Select component
-                    setSelectedUnit({
-                      base: popupItem.unit_id || "",
-                      full_name: popupItem.unit_name || "",
-                    });
-
-                    setEditingItemId(popupItem.id);
-                    setPopupItem(null);
-                  }}
-                >
-                  <Edit2 className="pencil-icon" /> <span>Edit</span>
-                </div>
-
-                <div
-                  className="popup-card-item-unique delete"
-                  onClick={() => handleDeleteItem(popupItem.id)}
-                >
-                  <Trash2 className="trash-icon" /> <span>Delete</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )} */}
 
         <main className="main-content">
           <div className="item-header-grid">
-            <p>Item Name: <span className="highlighted-item">{selectedItem ? `${selectedItem.name}` : ""}</span> </p>
-            <p>Item Code: <span className="highlighted-item">{selectedItem ? `${selectedItem.code}` : ""}</span> </p>
-            <p>Stock Quantity: <span className="highlighted-item">{selectedItem ? `${selectedItem.stock}` : ""}</span> </p>
-            <p>Minimum Stock: <span className="highlighted-item">{selectedItem ? `${selectedItem.min_stock}` : ""}</span> </p>
+            <p>Item Name: <span className="highlighted-item">{selectedItem ? selectedItem.name : ""}</span></p>
+            <p>Item Code: <span className="highlighted-item">{selectedItem ? selectedItem.code : ""}</span></p>
+            <p>
+              Stock Quantity:
+              <span className="highlighted-item">
+                {selectedItem && selectedItem.stock !== undefined && selectedItem.stock !== null
+                  ? `${Number(selectedItem.stock).toFixed(2)} ${units.find(u => u.id === selectedItem.unit_id)?.short_name || ""}`
+                  : ""}
+              </span>
+            </p>
 
-            <p>Purchase Price: <span className="highlighted-item">{selectedItem ? `Rs.${selectedItem.purchase_price}` : ""}</span> </p>
-            <p>Sale Price: <span className="highlighted-item">{selectedItem ? `Rs.${selectedItem.sale_price}` : ""}</span> </p>
             <p>
-              Category:{" "}
+              Minimum Stock:
               <span className="highlighted-item">
-                {selectedItem
-                  ? categories.find(cat => cat.id === selectedItem.category_id)?.category_name || ""
+                {selectedItem && selectedItem.min_stock !== undefined && selectedItem.min_stock !== null
+                  ? Number(selectedItem.min_stock).toFixed(2)
                   : ""}
               </span>
             </p>
-            <p>
-              Unit:{" "}
-              <span className="highlighted-item">
-                {selectedItem
-                  ? units.find(u => u.id === selectedItem.unit_id)?.full_name || ""
-                  : ""}
-              </span>
-            </p>
+
+
+            <p>Purchase Price: <span className="highlighted-item">{selectedItem ? `Rs.${selectedItem.purchase_price}` : ""}</span></p>
+            <p>Sale Price: <span className="highlighted-item">{selectedItem ? `Rs.${selectedItem.sale_price}` : ""}</span></p>
+            <p>Category: <span className="highlighted-item">{selectedItem ? categories.find(cat => cat.id === selectedItem.category_id)?.category_name || "" : ""}</span></p>
           </div>
+
 
           <form className="add-item-form-unique" onSubmit={handleAdd}>
             <div className="form-row-unique">
               <div className={`input-wrapper ${formData.name ? "filled" : ""}`}>
-                <input type="text" name="name" value={formData.name} onChange={handleChange} required />
+                <input type="text" ref={nameInputRef}
+                  style={{ border: '2px solid #2563eb' }}
+
+                  name="name" value={formData.name} onChange={handleChange} required autoFocus />
                 <label>Item Name *</label>
               </div>
 
@@ -546,16 +610,7 @@ const handleNumberChange = (field) => (e) => {
                 name="category_id"
                 className="category-select-unique"
                 classNamePrefix="category"
-                value={
-                  formData.category_id
-                    ? {
-                      value: formData.category_id,
-                      label:
-                        categories.find(cat => cat.id === formData.category_id)
-                          ?.category_name || ""
-                    }
-                    : { value: "", label: "Select Category" }
-                }
+                value={selectedCategory}
                 onChange={(selectedOption) =>
                   setFormData(prev => ({
                     ...prev,
@@ -563,68 +618,20 @@ const handleNumberChange = (field) => (e) => {
                   }))
                 }
                 onCreateOption={handleCreateCategory}
-                options={[
-                  { value: "", label: "Select Category" },
-                  ...categories.map(cat => ({
-                    value: cat.id,
-                    label: cat.category_name
-                  }))
-                ]}
+                options={categoryOptions}
+
                 isSearchable
                 placeholder="Select Category"
                 styles={customSelectStyles}
               />
 
-              <Select
-                name="unit_id"
-                className="category-select-unique"
-                classNamePrefix="category"
-                value={
-                  selectedUnit.base
-                    ? {
-                      value: selectedUnit.base,
-                      label: units.find(u => u.id === selectedUnit.base)?.full_name || ""
-                    }
-                    : { value: "", label: "Select Unit" }
-                }
-                onChange={(selectedOption) => {
-                  if (!selectedOption) return;
 
-                  if (selectedOption.value === "__add_new__") {
-                    // Open the popup
-                    setUnitPopupOpen(true);
-                  } else {
-                    setSelectedUnit(prev => ({
-                      ...prev,
-                      base: selectedOption.value
-                    }));
-                  }
-                }}
-                options={[
-                  { value: "__add_new__", label: "Add New Unit" }, // top option
-                  { value: "", label: "Select Unit" },            // default placeholder
-                  ...units.map(u => ({ value: u.id, label: u.full_name }))
-                ]}
-                isSearchable
-                placeholder="Select Unit"
-                styles={customSelectStyles}
-
-              />
 
               <div className={`input-wrapper ${formData.code ? "filled" : ""}`}>
                 <input type="text" name="code" value={formData.code} onChange={handleChange} />
                 <label>Item Code</label>
               </div>
-              {/* <button
-                type="button"
-                className="unit-btn-unique"
-                onClick={() => {
-                  const code = generateSequentialItemCode();
-                  setFormData((prev) => ({ ...prev, code }));
-                }}
-              >
-                Assign Code
-              </button> */}
+        
             </div>
 
             <div className="price-stock-section">
@@ -632,31 +639,66 @@ const handleNumberChange = (field) => (e) => {
               <div className="price-stock-section">
 
                 <div className="price-stock-row">
+
+                  <Select
+                    name="unit_id"
+                    className="category-select-unique"
+                    classNamePrefix="category"
+                    value={selectedUnitOption}
+
+                    onChange={(selectedOption) => {
+                      if (!selectedOption) return;
+
+                      if (selectedOption.value === "__add_new__") {
+                        // Open the popup
+                        setUnitPopupOpen(true);
+                      } else {
+                        setSelectedUnit(prev => ({
+                          ...prev,
+                          base: selectedOption.value
+                        }));
+                      }
+                    }}
+                    options={unitOptions}
+
+                    isSearchable
+                    placeholder="Select Unit"
+                    styles={customSelectStyles}
+
+                  />
                   <div className={`input-wrapper ${formData.purchasePrice ? "filled" : ""}`}>
                     <input
                       type="number"
-                      value={formData.purchasePrice}
+                      value={formData.purchasePrice || ""}
                       onChange={handleNumberChange("purchasePrice")}
-                      onKeyDown={(e) => {
-                        if (e.key === "-" || e.key === "e") e.preventDefault();
-                      }}
-
+                      onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
+                      required
                     />
-                    <label>Enter Purchase Price</label>
+                    <label>
+                      Enter M.R.P. Price
+                      <span style={{ fontWeight: "normal", color: "#555" }}>
+                        (per {units.find(u => u.id === selectedUnit.base)?.short_name || ""})
+                      </span>
+                    </label>
                   </div>
 
                   <div className={`input-wrapper ${formData.salePrice ? "filled" : ""}`}>
                     <input
                       type="number"
-                      value={formData.salePrice}
+                      value={formData.salePrice || ""}
                       onChange={handleNumberChange("salePrice")}
-                      onKeyDown={(e) => {
-                        if (e.key === "-" || e.key === "e") e.preventDefault();
-                      }}
-
+                      onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
+                      required
+                      style={{ border: '2px solid #2563eb' }}
                     />
-                    <label>Enter Sale Price</label>
+                    <label>
+                      Enter Sale Price
+                      <span style={{ fontWeight: "normal", color: "#555" }}>
+                        (per {units.find(u => u.id === selectedUnit.base)?.short_name || ""})
+                      </span>
+                    </label>
                   </div>
+
 
                   <div className={`input-wrapper ${formData.discount ? "filled" : ""}`}>
                     <input
@@ -670,23 +712,46 @@ const handleNumberChange = (field) => (e) => {
 
                 <div className="price-stock-row">
                   <div className={`input-wrapper ${formData.stock ? "filled" : ""}`}>
-                    <input type="number" value={formData.stock} onChange={handleNumberChange("stock")}
-                      onKeyDown={(e) => {
-                        if (e.key === "-" || e.key === "e") e.preventDefault();
-                      }}
-                    />
-                    <label>Enter Stock</label>
+                    <div className="input-with-unit">
+                      <input
+                        // placeholder="Enter Stock"
+                        // type="number"
+                        value={formData.stock < 0 ? 0 : formData.stock || ""}
+                        onChange={handleNumberChange("stock")}
+                        onKeyDown={(e) => {
+                          if (["-", "e"].includes(e.key)) e.preventDefault();
+                        }}
+                        min="0"
+                        required
+                      />
+                      <span className="unit-label">
+                        {units.find(u => u.id === selectedUnit.base)?.short_name || ""}
+                      </span>
+
+                      <label>Total Stock</label>
+
+                    </div>
+
                   </div>
+
                   <div className={`input-wrapper ${formData.minStock ? "filled" : ""}`}>
-                    <input
-                      type="number"
-                      value={formData.minStock}
-                      onChange={handleNumberChange("minStock")}
-                      onKeyDown={(e) => {
-                        if (e.key === "-" || e.key === "e") e.preventDefault();
-                      }}
-                    />
-                    <label>Enter Min Stock To Maintain</label>
+                    <div className="input-with-units">
+
+                      <input
+                        style={{ width: '300px' }}
+                        // type="number"
+                        value={formData.minStock}
+                        onChange={handleNumberChange("minStock")}
+                        onKeyDown={(e) => {
+                          if (e.key === "-" || e.key === "e") e.preventDefault();
+                        }}
+                        required
+                      />
+                      <span className="min-stock-unit-label">
+                        {units.find(u => u.id === selectedUnit.base)?.short_name || ""}
+                      </span>
+                      <label>Enter Minimum Stock To Maintain</label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -705,7 +770,7 @@ const handleNumberChange = (field) => (e) => {
               ) && (
                   <button
                     type="button"
-                    className="save-btn-unique"
+                    className="save-btn-unique clear-btn"
                     onClick={clearForm}
                   >
                     Clear
@@ -782,7 +847,7 @@ const customSelectStyles = {
     minHeight: '32px',
     height: '38px',
     fontSize: '13px',
-    width: '250px', // increase width here
+    width: '200px', // increase width here
     '&:hover': {
       // border: '1px solid #ccc',
     },
@@ -801,9 +866,30 @@ const customSelectStyles = {
     ...provided,
     height: '34px',
   }),
-  option: (provided, state) => ({
-    ...provided,
-    fontSize: '13px',  // reduce option font size here
-    padding: '5px 10px',
-  }),
+  option: (provided, state) => {
+    let bgColor = "white";
+    let textColor = "#111827";
+
+    if (state.isSelected) {
+      bgColor = "#2563eb";  // dark blue selected
+      textColor = "#fff";
+    } else if (state.isFocused) {
+      bgColor = "#2f69b4";  // lighter blue on hover
+      textColor = "#fff";
+    }
+
+    if (state.isSelected && state.isFocused) {
+      bgColor = "#1e40af"; // even darker blue while holding click
+      textColor = "#fff";
+    }
+
+    return {
+      ...provided,
+      fontSize: "13px",
+      padding: "5px 10px",
+      cursor: "pointer",
+      backgroundColor: bgColor,
+      color: textColor,
+    };
+  },
 };

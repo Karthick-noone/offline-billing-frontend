@@ -9,21 +9,30 @@
   box-sizing: border-box;
   overflow: hidden;
   /* No page scroll */
+  position: relative;
 }
+
+/* .billing-container.blur {
+  filter: blur(5px);
+  pointer-events: none; 
+} */
+
 /* Floating button on right */
 .receipt-toggle {
   position: fixed;
   right: 20px;
-  bottom: 5%;
-  background: #2563eb; /* blue */
+  bottom: 8%;
+  background: #2563eb;
+  /* blue */
   color: #fff;
   padding: 10px 11px;
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   z-index: 1100;
   transition: transform 0.2s;
 }
+
 .receipt-toggle:hover {
   transform: scale(1.1);
 }
@@ -36,13 +45,14 @@
   width: 350px;
   height: 100%;
   background: #fff;
-  box-shadow: -4px 0 12px rgba(0,0,0,0.2);
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.2);
   transition: right 0.3s ease-in-out;
   z-index: 1200;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
 }
+
 .receipt-sidebar.open {
   right: 0;
 }
@@ -57,6 +67,7 @@
   background: #f8f9fa;
   margin-bottom: 5px;
 }
+
 .close-btn {
   background: none;
   border: none;
@@ -71,14 +82,14 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   z-index: 1150;
 }
 
 .receipt-section {
   flex: 1;
-  max-height: 100%;      
-  overflow-y: auto;      
+  max-height: 100%;
+  overflow-y: auto;
   /* padding-right: 8px; */
   box-sizing: border-box;
   /* display: none; */
@@ -95,7 +106,7 @@
   padding: 15px 25px;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .store-info {
@@ -107,10 +118,12 @@
   margin: 0;
   font-size: 24px;
   font-weight: 900;
-  background: linear-gradient(to right, #d4b504, #FF4500); /* yellow to red */
+  background: linear-gradient(to right, #d4b504, #FF4500);
+  /* yellow to red */
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-clip: text; /* for Firefox */
+  background-clip: text;
+  /* for Firefox */
   text-fill-color: transparent;
   /* text-shadow: #1e40af; */
 }
@@ -166,12 +179,12 @@
   flex: 3;
   background: #fff;
   border-radius: 12px;
-  padding: 15px;
+  /* padding: 15px; */
   display: flex;
   flex-direction: column;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   overflow: hidden;
-  margin-bottom: 2px;
+  /* margin-bottom: 2px; */
 }
 
 .customer-info-row {
@@ -214,9 +227,9 @@
 .name-input-field label,
 .number-input-field label,
 .gst-field label {
-     font-size: 12px;
-    margin-bottom: 4px;
-    font-weight: 500;
+  font-size: 12px;
+  margin-bottom: 4px;
+  font-weight: 500;
 }
 
 .name-input-field input,
@@ -235,15 +248,17 @@
 .gst-field input:focus,
 .payment-input-field select:focus {
   outline: none;
-  border: 1px solid #64a3ec; /* blue border on focus */
-  box-shadow: 0 0 5px rgba(100, 163, 236, 0.5); /* subtle glow */
+  border: 1px solid #2563eb;
+  /* blue border on focus */
+  box-shadow: 0 0 5px rgba(100, 163, 236, 0.5);
+  /* subtle glow */
 }
 
 .gst-input-field {
   display: flex;
   align-items: center;
   gap: 5px;
-  background: #f8fafc;
+  /* background: #f8fafc; */
   padding: 12px 16px;
   border-radius: 10px;
   /* border: 1px solid #e2e8f0; */
@@ -251,9 +266,9 @@
 }
 
 .gst-label {
-     font-size: 12px;
-    margin-bottom: 4px;
-    font-weight: 500;
+  font-size: 12px;
+  margin-bottom: 4px;
+  font-weight: 500;
   /* color: #334155; */
 
 }
@@ -269,7 +284,8 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: #2563eb; /* modern blue */
+  accent-color: #2563eb;
+  /* modern blue */
 }
 
 .gst-checkbox label {
@@ -281,7 +297,7 @@
 
 .input-field input:focus,
 .input-field select:focus {
-  border-color: #007bff;
+  border-color: #2563eb;
   outline: none;
 }
 
@@ -322,6 +338,7 @@
   text-align: left;
   /* border-bottom: 1px solid #93c5fd; */
 }
+
 .pending-bills {
   margin-left: 10px;
   font-size: 14px;
@@ -332,13 +349,35 @@
 }
 
 .bill-link {
-  color: blue;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* space between icon and text */
+  padding: 6px 12px;
+  margin: 4px 2px;
+  background-color: #e0f0ff;
+  color: #0b59d6;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 14px;
+  /* transition: all 0.2s ease-in-out; */
   cursor: pointer;
-  /* text-decoration: underline; */
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
 }
 
-.bill-link:hover {
-  color: darkblue;
+
+.bill-link.pending {
+  background-color: #fff3cd;
+  /* light yellow for pending */
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+
+.bill-link.pending:hover {
+  background-color: #ffeeba;
+  color: #664d03;
 }
 
 
@@ -347,7 +386,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 10px;
+  padding: 10px 20px;
   background: #f3f4f6;
   /* light grey background */
   border-top: 1px solid #e5e7eb;
@@ -359,7 +398,7 @@
 /* Buttons & highlight */
 .bill-button-group button {
   margin-right: 10px;
-  padding: 6px 12px;
+  /* padding: 6px 12px; */
   border: none;
   border-radius: 5px;
   cursor: pointer;
@@ -564,7 +603,7 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  width: 120px;
+  width: 90px;
 }
 
 .form-group label {
@@ -592,9 +631,12 @@
 }
 
 .form-group input:focus {
-  outline: none;                /* remove default outline */
-  border: 1px solid #3687e4;    /* blue border on focus */
-  box-shadow: 0 0 5px rgba(100, 163, 236, 0.5); /* optional subtle glow */
+  outline: none;
+  /* remove default outline */
+  border: 1px solid #2563eb;
+  /* blue border on focus */
+  box-shadow: 0 0 5px rgba(100, 163, 236, 0.5);
+  /* optional subtle glow */
 }
 
 
@@ -611,17 +653,14 @@
   color: #fff;
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease;
-  outline: none; /* remove default outline */
+  outline: none;
+  /* remove default outline */
 }
 
 .button-group button:hover {
   background: #375ac9;
 }
 
-.button-group button:focus {
-  background: #2e4eb8; /* slightly darker blue */
-  box-shadow: 0 0 0 3px rgba(62, 123, 242, 0.4); /* subtle focus glow */
-}
 
 .items-table {
   width: 100%;
@@ -638,9 +677,11 @@
 
 .items-table tbody {
   display: block;
-  max-height: 280px;
+  max-height: calc(100vh - 400px);
+  /* adjust 300px based on header/footer height */
   overflow-y: auto;
 }
+
 
 .items-table thead,
 .items-table tbody tr {
@@ -743,13 +784,16 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  background-color: #e0f2fe; /* light blue background for highlight */
+  background-color: #b6e2ff;
+  /* light blue background for highlight */
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
   color: #333;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1); /* subtle shadow */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* subtle shadow */
   margin-top: 17px;
+  margin-left: 15px;
 }
 
 .bill-no-info span:first-child {
@@ -758,7 +802,8 @@
 
 .bill-no-info span:last-child {
   font-weight: 700;
-  color: #1d4ed8; /* brighter blue for number */
+  color: #1d4ed8;
+  /* brighter blue for number */
   /* background-color: #bfdbfe;  */
   padding: 2px 8px;
   border-radius: 4px;
@@ -770,7 +815,7 @@
   /* padding: 5px 8px; */
   font-size: 14px;
   border: none;
-  border-bottom: 1px solid #cbd5e1; 
+  border-bottom: 1px solid #cbd5e1;
   /* border-radius: 4px; */
   background-color: #f8fafc;
   transition: border 0.2s, background-color 0.2s;
@@ -778,7 +823,7 @@
 
 .items-table tbody input:focus {
   outline: none;
-  border-color: #2563eb; 
+  border-color: #2563eb;
   background-color: #ffffff;
   /* box-shadow: 0 0 3px rgba(37, 99, 235, 0.5); */
 }
@@ -786,4 +831,106 @@
 /* Adjust td padding for better spacing */
 .items-table tbody td {
   padding: 6px 10px;
+}
+
+
+
+.footer-bottom-right {
+  position: absolute;
+  bottom: 5px;
+  /* distance from bottom */
+  right: 10px;
+  /* distance from right */
+  /* background-color: #f5f5f5; */
+  color: #2e67d3;
+  font-size: 12px;
+  /* font-weight: bold; */
+  padding: 6px 12px;
+  /* border-radius: 6px; */
+  /* border: 1px solid #ccc; */
+  /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15); */
+  /* z-index: 1000;       */
+}
+
+
+/* Base button styles */
+.btn {
+  padding: 6px 14px;
+  font-size: 14px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+  /* remove default browser outline */
+  transition: all 0.2s ease-in-out;
+  margin-right: 5px;
+}
+
+/* Add button (default = gray, focus = green) */
+.btn-add {
+  background-color: #e5e5e5;
+  color: #111;
+}
+
+.btn-add:hover {
+  background-color: #d4d4d4;
+}
+
+.btn-add:focus {
+  background-color: #16a34a !important;
+  /* green */
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(16, 172, 2, 0.4);
+  /* subtle focus glow */
+
+}
+
+/* Clear button (default = gray, focus = red) */
+.btn-clear {
+  background-color: #e5e5e5;
+  color: #111;
+}
+
+.btn-clear:hover {
+  background-color: #d4d4d4;
+}
+
+.btn-clear:focus {
+  background-color: #dc2626 !important;
+  /* red */
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(172, 2, 2, 0.4);
+
+}
+
+
+.shortcut-bar {
+  display: flex;
+  justify-content: center;
+  /* center horizontally */
+  flex-wrap: wrap;
+  /* wrap if too many items */
+  gap: 15px;
+  font-size: 12px;
+  /* small text */
+  color: #333;
+  /* margin: 10px 0; */
+  background: linear-gradient(to top, #d0ebff, #a5d8ff);
+  padding: 10px 10px;
+  /* border-radius: 6px; */
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.keys {
+  font-weight: bold;
+  background: #4e73df;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: white;
 }

@@ -45,14 +45,15 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 12px;
+  padding: 2px 20px 2px;
   border-radius: 5px;
   background: #fff;
   border: 1px solid #d1d5db;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
-  width: 240px;
+  width: 225px;
   box-sizing: border-box;
+  position: relative;
 }
 
 .bills-search input {
@@ -90,11 +91,11 @@
 
 /* Unified Filter Inputs */
 .filter-input {
-  padding: 10px 12px;
+  padding: 8px 8px;
   border-radius: 5px;
   border: 1px solid #d1d5db;
   outline: none;
-  width: 120px;
+  width: 100px;
   cursor: pointer;
   font-size: 14px;
   background: #fff;
@@ -221,7 +222,7 @@
 .sale-report-cards {
   display: flex;
   gap: 16px;
-  margin: 5px 40px;
+  margin: 5px 40px 5px 20px;
   flex-wrap: wrap;
 }
 
@@ -310,6 +311,44 @@
   cursor: pointer;
 }
 
-.print-btn:hover {
-  background-color: #45a049;
+
+.print-bill-btn-container {
+  display: flex;
+  justify-content: center; /* center horizontally */
+  margin-bottom: 20px;        /* spacing from receipt content */
+}
+
+.print-bill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 150px;
+  background: linear-gradient(135deg, #4CAF50, #45A049);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 0;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.print-bill-btn:hover {
+  background: linear-gradient(135deg, #45A049, #3e8e41);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+
+.print-bill-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.print-bill-icon {
+  width: 20px;
+  height: 20px;
+  color: #fff;
 }
