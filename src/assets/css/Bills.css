@@ -153,8 +153,10 @@
   padding: 12px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 1px solid #e5e7eb;
+   background: linear-gradient(to top, #d0ebff, #a5d8ff);
+  font-weight: 600;
+  color: #111827;
+  /* border-bottom: 1px solid #e5e7eb; */
 }
 
 .bills-table td {
@@ -222,7 +224,7 @@
 .sale-report-cards {
   display: flex;
   gap: 16px;
-  margin: 5px 40px 5px 20px;
+  margin: 5px 40px 5px 40px;
   flex-wrap: wrap;
 }
 

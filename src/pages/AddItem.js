@@ -260,21 +260,44 @@ export default function AddItemPage({ navigate }) {
   };
 
 
-  const handleDeleteItem = (itemId) => {
-    if (!itemId) return;
+const handleDeleteItem = (itemId) => {
+  if (!itemId) return;
 
-    axios
-      .delete(`${ApiUrl}/api/items/delete-items/${itemId}`)
-      .then((res) => {
-        setItems((prev) => prev.filter((item) => item.id !== itemId));
-        setPopupItem(null);
-        setAlert({ message: "Item deleted successfully!", type: "success" });
-      })
-      .catch((err) => {
-        console.error(err);
-        setAlert({ message: "Failed to delete item", type: "error" });
+  axios
+    .delete(`${ApiUrl}/api/items/delete-items/${itemId}`)
+    .then((res) => {
+      setItems((prev) => {
+        const updatedItems = prev.filter((item) => item.id !== itemId);
+
+        // if deleted item was active → move active to next or prev
+        if (activeItemId === itemId) {
+          const deletedIndex = prev.findIndex((item) => item.id === itemId);
+
+          // pick next item if available, else previous
+          const nextItem = updatedItems[deletedIndex] || updatedItems[deletedIndex - 1];
+
+          if (nextItem) {
+            setActiveItemId(nextItem.id);
+            setSelectedItem(nextItem);
+          } else {
+            // list became empty
+            setActiveItemId(null);
+            setSelectedItem(null);
+          }
+        }
+
+        return updatedItems;
       });
-  };
+
+      setPopupItem(null);
+      setAlert({ message: "Item deleted successfully!", type: "success" });
+    })
+    .catch((err) => {
+      console.error(err);
+      setAlert({ message: "Failed to delete item", type: "error" });
+    });
+};
+
 
   const clearForm = (e) => {
     if (e) e.preventDefault();

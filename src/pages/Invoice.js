@@ -37,13 +37,15 @@ const InvoiceReceipt = forwardRef(
             <div className="receipt-section" ref={ref}>
                 <div className="receipt-container">
                     <div className="receipt-header">
+                        <span className="header-top-label" style={{marginBottom:'5px'}}>உ</span>
+                        <p className="header-top-label" style={{ marginBottom: '10px', fontSize: '9px' }}>சிவமயம்</p>
                         <h2 className="receipt-store-name">{storeName}</h2>
                         <p>{storeAddress}</p>
-                        <p>GST No: {gstin}  Phone: {phone}</p>
+                        <p> Phone: {phone}</p>
                         <p style={{ textAlign: 'center', margin: "6px 0" }} className="cash-bill"><b>Cash Bill</b></p>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
                             <p>Bill No: <b>{billNo}</b></p>
-                            <p>
+                            <p style={{ marginRight: '20px' }}>
                                 {new Date().toLocaleDateString("en-GB")},{" "}
                                 {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </p>

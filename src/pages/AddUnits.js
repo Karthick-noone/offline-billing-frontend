@@ -73,13 +73,29 @@ export default function AddUnits({ navigate }) {
   const handleDeleteUnit = async (unitId) => {
     try {
       const res = await fetch(`${ApiUrl}/api/units/delete-units/${unitId}`, { method: "DELETE" });
-      if (res.ok) setUnits(prev => prev.filter(u => u.id !== unitId));
-      setPopupItem(null);
-      setAlert({ message: "Unit deleted successfully!", type: "success" });
+      if (res.ok) {
+        setUnits((prev) => {
+          const updated = prev.filter((u) => u.id !== unitId);
+
+          // if deleted unit was active → set next one active
+          if (selectedUnit?.base === unitId && updated.length > 0) {
+            setSelectedUnit({
+              base: updated[0].id,
+              short_name: updated[0].short_name,
+            });
+          }
+
+          return updated;
+        });
+
+        setPopupItem(null);
+        setAlert({ message: "Unit deleted successfully!", type: "success" });
+      }
     } catch (err) {
       console.error(err);
     }
   };
+
 
   const clearForm = (e) => {
     if (e) e.preventDefault();
@@ -128,9 +144,12 @@ export default function AddUnits({ navigate }) {
 
 
           <div className="side-menu-wrapper">
+          
+
             <div className="menu-header">
               <span className="col-item-head">FULLNAME</span>
-              <span className="col-qnt-head">SHORTNAME</span>
+              <span className="col-qnt-head">SHORT</span>
+              <span className="col-qnt-head">ACTIONS</span>
             </div>
 
             <ul className="side-menu-items">

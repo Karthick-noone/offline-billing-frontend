@@ -15,6 +15,12 @@
   font-weight: bold;
   font-size: 14px; /* optional, adjust as needed */
 }
+.header-top-label {
+  text-decoration: underline;
+  text-underline-offset: 2px; /* space between text and underline */
+  font-weight: bold;
+  font-size: 9px; /* optional, adjust as needed */
+}
 
 .billing-editor {
   flex: 2;

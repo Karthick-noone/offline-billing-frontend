@@ -94,7 +94,7 @@ export default function AddItemPage({ navigate }) {
 
         if (!res.ok) throw new Error(data.error || "Failed to add category");
 
-        setCategories(prev => [data, ...prev]);
+        setCategories(prev => [{ ...data, items: [] }, ...prev]);
         setAlert({ message: "Category added successfully!", type: "success" });
       }
 
@@ -113,10 +113,20 @@ export default function AddItemPage({ navigate }) {
         method: "DELETE",
       });
       if (res.ok) {
-        setCategories(prev => prev.filter(cat => cat.id !== categoryId));
+        setCategories((prev) => {
+          const updated = prev.filter((cat) => cat.id !== categoryId);
+
+          // if deleted category was active → set next one active
+          if (activeCategoryId === categoryId && updated.length > 0) {
+            setActiveCategoryId(updated[0].id);
+            setSelectedCategory(updated[0]);
+          }
+
+          return updated;
+        });
+
         setPopupItem(null);
         setAlert({ message: "Category deleted successfully!", type: "success" });
-
       } else {
         console.error("Failed to delete category");
       }
@@ -124,6 +134,7 @@ export default function AddItemPage({ navigate }) {
       console.error("Error deleting category:", err);
     }
   };
+
 
 
   const clearForm = (e) => {
@@ -204,7 +215,7 @@ export default function AddItemPage({ navigate }) {
                         }}
                       >
                         <span className="col-item">{idx + 1}. {cat.category_name}</span>
-                        <span className="col-qnt">{cat.items ? cat.items.length : 0}</span>
+                        <span className="col-qnt">{Array.isArray(cat.items) ? cat.items.length : 0}</span>
 
 
 

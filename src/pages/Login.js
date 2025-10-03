@@ -47,7 +47,7 @@ const Login = ({ onLogin, onClose }) => {
         <h2>Admin Login</h2>
         <div className="password-label-group">
           <Lock className="lock-icon" size={18} />
-          <label>Password</label>
+          <label >Password</label>
         </div>
         <div className="input-group">
 

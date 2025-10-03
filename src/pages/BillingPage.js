@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from "react";
 import "./../assets/css/BillingPage.css";
-import { Edit2, Trash2, X, Check, ShoppingCart, RefreshCwIcon, Home, FileText, Plus, ClockFadingIcon } from "lucide-react";
+import { Edit2, Trash2, X, Check, ShoppingCart, RefreshCwIcon, Home, FileText, Plus, ClockFadingIcon, ClockAlertIcon } from "lucide-react";
 // import Select from "react-select";
 import { ApiUrl } from "../utils/api/ApiUrl";
 import InvoiceReceipt from "./Invoice"
@@ -49,6 +49,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
     const [invoiceItems, setInvoiceItems] = useState([]);
     const [isPendingBill, setIsPendingBill] = useState(false); // true if currentBill was loaded from pending
     const [currentBillIsPending, setCurrentBillIsPending] = useState(false);
+    const [currentPendingIndex, setCurrentPendingIndex] = useState(0);
 
     const receiptRef = useRef();
     const mobileRef = useRef(null); // Ref for mobile input
@@ -121,19 +122,27 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
         };
     }, [currentBill, items, customerName, customerMobile]);
 
+
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.ctrlKey && e.key.toLowerCase() === "x") {
                 e.preventDefault();
                 if (pendingBills.length > 0) {
-                    handleLoadBill(pendingBills[0].id);
+                    // Load the bill at the current index
+                    const billToLoad = pendingBills[currentPendingIndex];
+                    if (billToLoad) {
+                        handleLoadBill(billToLoad.id);
+
+                        // Move to next index, wrap around if at the end
+                        setCurrentPendingIndex((prev) => (prev + 1) % pendingBills.length);
+                    }
                 }
             }
         };
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [pendingBills]); // re-run effect if pending bills change
+    }, [pendingBills, currentPendingIndex]);
 
 
     // Expose focus method to parent
@@ -279,6 +288,16 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
     margin: 0;
     padding: 0;
   }
+
+  .header-top-label {
+  text-decoration: underline;
+  text-underline-offset: 2px; /* space between text and underline */
+  font-weight: bold;
+  font-size: 9px; /* optional, adjust as needed */
+  margin-bottom: 5px;
+
+}
+
 
   .receipt-container {
     width: 100%;
@@ -680,6 +699,15 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
     padding: 0;
   }
 
+  .header-top-label {
+  text-decoration: underline;
+  text-underline-offset: 2px; /* space between text and underline */
+  font-weight: bold;
+  font-size: 9px; /* optional, adjust as needed */
+  margin-bottom: 5px;
+}
+
+
   .receipt-container {
     width: 100%;
     max-width: 100%;
@@ -884,7 +912,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
 
 
     const handleLoadBill = (billNo) => {
-        // saveCurrentBillIfNotEmpty(); // only saves if items exist
+        saveCurrentBillIfNotEmpty(); // only saves if items exist
 
         nameInputRef.current?.focus();
 
@@ -1294,12 +1322,73 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
     }, [newItem.unit, unitOptions]);
     const validUnits = ["kg", "g", "ltr", "m", "k", "l", "ml", ...units.map(u => u.short_name)];
 
+
+    const handleClearPendingBill = (clearedId) => {
+        if (!clearedId) return;
+
+        // Make a sorted shallow copy
+        const current = [...pendingBills].sort((a, b) => a.id - b.id);
+
+        // Remove the cleared bill
+        const withoutCleared = current.filter(b => b.id !== clearedId);
+
+        // Shift down ids for bills > clearedId
+        const updatedPending = withoutCleared.map(b =>
+            b.id > clearedId ? { ...b, id: b.id - 1 } : b
+        );
+
+        setPendingBills(updatedPending);
+
+        // ✅ Case 1: If the cleared bill was NOT the current bill → just fix numbering
+        if (currentBill?.id !== clearedId) {
+            // If currentBill is itself a pending bill with id > clearedId, decrement its id too
+            if (currentBillIsPending && currentBill.id > clearedId) {
+                const newId = currentBill.id - 1;
+                setCurrentBill(prev => ({ ...prev, id: newId }));
+                setBillNo(newId);
+            }
+            return; // <-- don’t clear/reset items
+        }
+
+        // ✅ Case 2: If the cleared bill WAS the current bill
+        const replacement = updatedPending.find(b => b.id === clearedId);
+
+        if (replacement) {
+            // Load the replacement
+            setCurrentBill({ ...replacement, items: replacement.items || [] });
+            setItems(replacement.items || []);
+            setBillNo(replacement.id);
+            setCustomerName(replacement.customerName || "");
+            setCustomerMobile(replacement.customerMobile || "");
+            setGstIncluded(!!replacement.gstIncluded);
+            setCurrentBillIsPending(true);
+        } else {
+            // No replacement left → start fresh
+            const nextBillNo = updatedPending.length > 0
+                ? Math.max(...updatedPending.map(b => b.id || 0)) + 1
+                : 1;
+
+            setCurrentBill({ id: nextBillNo, items: [] });
+            setItems([]);
+            setBillNo(nextBillNo);
+            setCustomerName("");
+            setCustomerMobile("");
+            setGstIncluded(false);
+            setCurrentBillIsPending(false);
+        }
+
+        if (typeof fetchBills === "function") fetchBills();
+    };
+
+
+
     return (
         <div className={`billing-container ${blurBackground ? "blur" : ""}`}>
             {/* Header */}
             <div className="billing-header">
                 <div className="store-info">
-                    <h2>பாண்டியன் ஸ்டோர்</h2>
+                    <h2>{storeName}</h2>
+                    {/* <h2>பாண்டியன் மளிகை ஸ்டோர்</h2> */}
                     <p className="tagline">Supermarket Billing System</p>
                 </div>
                 <div className="bill-date-info">
@@ -1342,8 +1431,19 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                                 type="text"
                                 // placeholder="Enter customer name"
                                 value={customerName}
-                                onChange={(e) => setCustomerName(e.target.value)}
-                                onKeyDown={(e) => {
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    setCustomerName(value);
+
+                                    // also update pendingBills copy
+                                    if (currentBillIsPending) {
+                                        setPendingBills((prev) =>
+                                            prev.map((b) =>
+                                                b.id === currentBill.id ? { ...b, customerName: value } : b
+                                            )
+                                        );
+                                    }
+                                }} onKeyDown={(e) => {
                                     if (e.key === "Enter") {
                                         mobileRef.current.focus(); // Focus mobile input on Enter
                                     }
@@ -1576,9 +1676,6 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                         </div>
 
 
-
-
-
                         <div className="form-group">
                             <label>Unit</label>
                             <CreatableSelect
@@ -1808,7 +1905,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                                     <th>Rate</th>
                                     <th>Discount(₹)</th>
                                     <th>Amount</th>
-                                    <th>Actions</th>
+                                    <th>Remove</th>
                                 </tr>
                             </thead>
 
@@ -1961,17 +2058,38 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
 
                             {pendingBills.filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id).length > 0 && (
                                 <div className="pending-bills">
-                                    🔔 Pending bills ({pendingBills.filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id).length})
-                                    {pendingBills.filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id).map((bill) => (
-                                        <p
-                                            key={bill.id}
-                                            className="bill-link"
-                                            onClick={() => handleLoadBill(bill.id)}
-                                            style={{ cursor: "pointer", marginRight: "10px" }}
-                                        >
-                                          <ClockFadingIcon size={18}/>  <span>Bill No: {bill.id}</span>
-                                        </p>
-                                    ))}
+                                    🔔 Pending bills (
+                                    {pendingBills.filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id).length})
+                                    {pendingBills
+                                        .filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id)
+                                        .map((bill) => (
+                                            <div
+                                                key={bill.id}
+                                                className="bill-link"
+                                                style={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "space-between",
+                                                    marginRight: "10px",
+                                                    cursor: "pointer",
+                                                }}
+                                            >
+                                                {/* Bill load click */}
+                                                <span onClick={() => handleLoadBill(bill.id)} style={{ flex: 1 }}>
+                                                    <ClockAlertIcon size={18} /> Bill No: {bill.id}
+                                                </span>
+
+                                                {/* X icon to clear */}
+                                                <X
+                                                    size={18}
+                                                    style={{ marginLeft: "8px", cursor: "pointer", color: "red" }}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation(); // prevent triggering load
+                                                        handleClearPendingBill(bill.id);
+                                                    }}
+                                                />
+                                            </div>
+                                        ))}
                                 </div>
                             )}
 
@@ -2103,6 +2221,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                         items={items}                               // current bill items
                         discount={discount || 0}                    // current discount
                         gstIncluded={gstIncluded}                   // current GST included flag
+                        paymentMode={paymentMode}
                     />
 
                 </div>
@@ -2128,6 +2247,8 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                         subtotal={previousBill.subtotal || 0}      // send subtotal from previous bill
                         netAmount={previousBill.net_amount || 0}   // send net_amount from previous bill
                         gstIncluded={previousBill.gst_included || previousBill.gstIncluded || 0}
+                        paymentMode={paymentMode}
+
                     />
                 </div>
             )}

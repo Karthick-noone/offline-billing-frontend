@@ -82,163 +82,163 @@ export default function Bills({ showReceiptToggle }) {
     }, []);
 
 
-//     const printBill = (bill) => {
-//         if (!receiptRef.current || !bill) return;
+    //     const printBill = (bill) => {
+    //         if (!receiptRef.current || !bill) return;
 
-//         // Build receipt content dynamically inside receiptRef
-//         const safeItems = Array.isArray(bill.items) ? bill.items : [];
+    //         // Build receipt content dynamically inside receiptRef
+    //         const safeItems = Array.isArray(bill.items) ? bill.items : [];
 
-//         let subtotal = 0;
-//         let totalItemDiscount = 0;
+    //         let subtotal = 0;
+    //         let totalItemDiscount = 0;
 
-//         safeItems.forEach(item => {
-//             const effectiveQty = (item.unit === "g" || item.unit === "ml") ? 1 : Number(item.qty || 1);
-//             subtotal += Number(item.rate || 0) * effectiveQty;
-//             totalItemDiscount += Number(item.discount || 0);
-//         });
+    //         safeItems.forEach(item => {
+    //             const effectiveQty = (item.unit === "g" || item.unit === "ml") ? 1 : Number(item.qty || 1);
+    //             subtotal += Number(item.rate || 0) * effectiveQty;
+    //             totalItemDiscount += Number(item.discount || 0);
+    //         });
 
-//         const extraDiscount = Number(bill.extraDiscount || 0);
-//         const netAmount = subtotal - totalItemDiscount - extraDiscount;
+    //         const extraDiscount = Number(bill.extraDiscount || 0);
+    //         const netAmount = subtotal - totalItemDiscount - extraDiscount;
 
-//         const content = `
-// <div class="receipt-container">
-//     <div class="receipt-header">
-//         <h2 class="receipt-store-name">${storeName}</h2>
-//         <p>${storeAddress}</p>
-//         <p>GST No: ${gstin}  Phone: ${phone}</p>
-//     </div>
+    //         const content = `
+    // <div class="receipt-container">
+    //     <div class="receipt-header">
+    //         <h2 class="receipt-store-name">${storeName}</h2>
+    //         <p>${storeAddress}</p>
+    //         <p>GST No: ${gstin}  Phone: ${phone}</p>
+    //     </div>
 
-//     <div style="text-align:center; margin:6px 0;">
-//         <span class="cash-bill">Cash Bill</span>
-//     </div>
+    //     <div style="text-align:center; margin:6px 0;">
+    //         <span class="cash-bill">Cash Bill</span>
+    //     </div>
 
-//     <div style="display:flex; justify-content:space-between; align-items:center;">
-//         <span>Bill No: <b>${bill.id}</b></span>
-//         <span>${new Date().toLocaleDateString("en-GB")}, ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-//     </div>
+    //     <div style="display:flex; justify-content:space-between; align-items:center;">
+    //         <span>Bill No: <b>${bill.id}</b></span>
+    //         <span>${new Date().toLocaleDateString("en-GB")}, ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+    //     </div>
 
-//     <p>Customer: <b>${bill.customerName || "-"}</b></p>
+    //     <p>Customer: <b>${bill.customerName || "-"}</b></p>
 
-//     <div class="receipt-divider"></div>
+    //     <div class="receipt-divider"></div>
 
-//     <table class="receipt-table">
-//         <thead>
-//             <tr>
-//                 <th>#</th>
-//                 <th>Item</th>
-//                 <th>Qty</th>
-//                 <th>Rate</th>
-//                 <th>Disc.</th>
-//                 <th>Amt</th>
-//             </tr>
-//         </thead>
-//         <tbody>
-//             ${safeItems.map((item, idx) => {
-//             const effectiveQty = (item.unit === "g" || item.unit === "ml") ? 1 : Number(item.qty || 1);
-//             const rate = Number(item.rate || 0);
-//             const discount = Number(item.discount || 0);
-//             const amount = rate * effectiveQty - discount;
-//             return `
-//                 <tr>
-//                     <td>${idx + 1}</td>
-//                     <td>${item.name}</td>
-//                     <td>${item.qty} ${item.unit}</td>
-//                     <td>${rate.toFixed(2)}</td>
-//                     <td>${discount.toFixed(2)}</td>
-//                     <td>${amount.toFixed(2)}</td>
-//                 </tr>`;
-//         }).join('')}
-//         </tbody>
-//     </table>
+    //     <table class="receipt-table">
+    //         <thead>
+    //             <tr>
+    //                 <th>#</th>
+    //                 <th>Item</th>
+    //                 <th>Qty</th>
+    //                 <th>Rate</th>
+    //                 <th>Disc.</th>
+    //                 <th>Amt</th>
+    //             </tr>
+    //         </thead>
+    //         <tbody>
+    //             ${safeItems.map((item, idx) => {
+    //             const effectiveQty = (item.unit === "g" || item.unit === "ml") ? 1 : Number(item.qty || 1);
+    //             const rate = Number(item.rate || 0);
+    //             const discount = Number(item.discount || 0);
+    //             const amount = rate * effectiveQty - discount;
+    //             return `
+    //                 <tr>
+    //                     <td>${idx + 1}</td>
+    //                     <td>${item.name}</td>
+    //                     <td>${item.qty} ${item.unit}</td>
+    //                     <td>${rate.toFixed(2)}</td>
+    //                     <td>${discount.toFixed(2)}</td>
+    //                     <td>${amount.toFixed(2)}</td>
+    //                 </tr>`;
+    //         }).join('')}
+    //         </tbody>
+    //     </table>
 
-//     <div class="receipt-divider"></div>
+    //     <div class="receipt-divider"></div>
 
-//     <div class="receipt-total"><span>Subtotal:</span><span>₹ ${subtotal.toFixed(2)}</span></div>
-//     <div class="receipt-total"><span>Discount:</span><span>- ₹ ${totalItemDiscount.toFixed(2)}</span></div>
-//     ${extraDiscount > 0 ? `<div class="receipt-total"><span>Extra Discount:</span><span>- ₹ ${extraDiscount.toFixed(2)}</span></div>` : ''}
-//     <div class="receipt-total"><span><b>Total:</b></span><span><b>₹ ${Math.round(netAmount)}</b></span></div>
-// </div>
-// `;
+    //     <div class="receipt-total"><span>Subtotal:</span><span>₹ ${subtotal.toFixed(2)}</span></div>
+    //     <div class="receipt-total"><span>Discount:</span><span>- ₹ ${totalItemDiscount.toFixed(2)}</span></div>
+    //     ${extraDiscount > 0 ? `<div class="receipt-total"><span>Extra Discount:</span><span>- ₹ ${extraDiscount.toFixed(2)}</span></div>` : ''}
+    //     <div class="receipt-total"><span><b>Total:</b></span><span><b>₹ ${Math.round(netAmount)}</b></span></div>
+    // </div>
+    // `;
 
-//         // Set receipt content
-//         receiptRef.current.innerHTML = content;
+    //         // Set receipt content
+    //         receiptRef.current.innerHTML = content;
 
-//         // Print
-//         const printContent = receiptRef.current.innerHTML;
-//         if (window.ipcRenderer) {
-//             window.ipcRenderer.send('print-bill', printContent);
-//         } else {
-//             const printWindow = window.open("", "", "width=300,height=600");
-//             printWindow.document.write(`
-// <html>
-// <head>
-//     <title>Receipt</title>
-//     <style>
-//         @page { size: auto; margin: 0; }
-//         html, body { margin: 0; padding: 0; font-family: "Calibri", sans-serif; font-size: 12px; line-height: 1.2; }
-//         .receipt-container { width: 100%; max-width: 100%; }
-//         .receipt-header { text-align: center; margin-bottom: 6px; }
-//         .receipt-store-name { font-size: 18px; font-weight: bold; }
-//         .receipt-divider { border-top: 1px solid #000; margin: 4px 0; }
-//         .receipt-divider.dotted { border-top: 1px dotted #000; }
-//         .receipt-table { width: 100%; border-collapse: collapse; }
-//         .receipt-table th, .receipt-table td { text-align: left; padding: 1px 0; font-size: 12px; }
-//         .receipt-table th { border-bottom: 1px solid #000; }
-//         .receipt-total { display: flex; justify-content: space-between; font-weight: bold; margin: 2px 0; width: 100%; padding: 0 50px; box-sizing: border-box; }
-//         .receipt-footer { text-align: center; margin-top: 6px; font-size: 11px; }
-//     </style>
-// </head>
-// <body>
-//     ${printContent}
-// </body>
-// </html>
-//         `);
-//             printWindow.document.close();
-//             printWindow.print();
-//             printWindow.close();
-//         }
-//     };
+    //         // Print
+    //         const printContent = receiptRef.current.innerHTML;
+    //         if (window.ipcRenderer) {
+    //             window.ipcRenderer.send('print-bill', printContent);
+    //         } else {
+    //             const printWindow = window.open("", "", "width=300,height=600");
+    //             printWindow.document.write(`
+    // <html>
+    // <head>
+    //     <title>Receipt</title>
+    //     <style>
+    //         @page { size: auto; margin: 0; }
+    //         html, body { margin: 0; padding: 0; font-family: "Calibri", sans-serif; font-size: 12px; line-height: 1.2; }
+    //         .receipt-container { width: 100%; max-width: 100%; }
+    //         .receipt-header { text-align: center; margin-bottom: 6px; }
+    //         .receipt-store-name { font-size: 18px; font-weight: bold; }
+    //         .receipt-divider { border-top: 1px solid #000; margin: 4px 0; }
+    //         .receipt-divider.dotted { border-top: 1px dotted #000; }
+    //         .receipt-table { width: 100%; border-collapse: collapse; }
+    //         .receipt-table th, .receipt-table td { text-align: left; padding: 1px 0; font-size: 12px; }
+    //         .receipt-table th { border-bottom: 1px solid #000; }
+    //         .receipt-total { display: flex; justify-content: space-between; font-weight: bold; margin: 2px 0; width: 100%; padding: 0 50px; box-sizing: border-box; }
+    //         .receipt-footer { text-align: center; margin-top: 6px; font-size: 11px; }
+    //     </style>
+    // </head>
+    // <body>
+    //     ${printContent}
+    // </body>
+    // </html>
+    //         `);
+    //             printWindow.document.close();
+    //             printWindow.print();
+    //             printWindow.close();
+    //         }
+    //     };
 
 
 
-   const filteredBills = useMemo(() => {
-    return bills
-        .filter((b) => {
-            const billDate = new Date(b.created_at);
+    const filteredBills = useMemo(() => {
+        return bills
+            .filter((b) => {
+                const billDate = new Date(b.created_at);
 
-            // Search filter
-            const searchMatch =
-                !searchValue ||
-                (b.customer_name && b.customer_name.toLowerCase().includes(searchValue.toLowerCase())) ||
-                (b.customer_mobile && b.customer_mobile.includes(searchValue)) ||
-                (b.id && b.id.toString().includes(searchValue));
+                // Search filter
+                const searchMatch =
+                    !searchValue ||
+                    (b.customer_name && b.customer_name.toLowerCase().includes(searchValue.toLowerCase())) ||
+                    (b.customer_mobile && b.customer_mobile.includes(searchValue)) ||
+                    (b.id && b.id.toString().includes(searchValue));
 
-            // Date range filter
-            let dateMatch = true;
-            if (fromDate && toDate) {
-                const from = new Date(fromDate);
-                from.setHours(0, 0, 0, 0);
+                // Date range filter
+                let dateMatch = true;
+                if (fromDate && toDate) {
+                    const from = new Date(fromDate);
+                    from.setHours(0, 0, 0, 0);
 
-                const to = new Date(toDate);
-                to.setHours(23, 59, 59, 999);
+                    const to = new Date(toDate);
+                    to.setHours(23, 59, 59, 999);
 
-                dateMatch = billDate >= from && billDate <= to;
-            } else if (fromDate) {
-                const from = new Date(fromDate);
-                from.setHours(0, 0, 0, 0);
-                const to = new Date(fromDate);
-                to.setHours(23, 59, 59, 999);
+                    dateMatch = billDate >= from && billDate <= to;
+                } else if (fromDate) {
+                    const from = new Date(fromDate);
+                    from.setHours(0, 0, 0, 0);
+                    const to = new Date(fromDate);
+                    to.setHours(23, 59, 59, 999);
 
-                dateMatch = billDate >= from && billDate <= to;
-            } else {
-                const today = new Date();
-                dateMatch = billDate.toDateString() === today.toDateString();
-            }
+                    dateMatch = billDate >= from && billDate <= to;
+                } else {
+                    const today = new Date();
+                    dateMatch = billDate.toDateString() === today.toDateString();
+                }
 
-            return searchMatch && dateMatch;
-        })
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); 
-}, [bills, searchValue, fromDate, toDate]);
+                return searchMatch && dateMatch;
+            })
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }, [bills, searchValue, fromDate, toDate]);
 
 
 
@@ -346,7 +346,7 @@ export default function Bills({ showReceiptToggle }) {
 
 
                     {/* Month filter */}
-                    <Flatpickr
+                    {/* <Flatpickr
                         value={filterMonth}
                         onChange={([date]) => setFilterMonth(date)}
                         options={{
@@ -355,7 +355,7 @@ export default function Bills({ showReceiptToggle }) {
                         }}
                         className="filter-input"
                         placeholder="Month"
-                    />
+                    /> */}
 
                     {/* <Flatpickr
                         value={filterYear}
@@ -494,6 +494,8 @@ export default function Bills({ showReceiptToggle }) {
                             total_discount: Number(selectedBill.total_discount || selectedBill.totalDiscount || 0),
                             net_amount: Number(selectedBill.net_amount || selectedBill.netAmount || 0),
                             gstIncluded: selectedBill.gst_included === 1 || selectedBill.gstIncluded === 1,
+                            paymentMode: selectedBill.payment_mode 
+
                         };
 
                         console.log("Sending data to InvoiceReceipt:", invoiceData);
