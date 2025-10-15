@@ -12,6 +12,7 @@ const ShortcutsPage = () => {
     { keys: "Ctrl + H", action: "Open Admin Dashboard" },
     { keys: "Ctrl + F", action: "Focus The Item Name Field" },
     { keys: "Alt + F4", action: "Close The App" },
+    { keys: "F11", action: "Minimize/Maximize Window" },
     // { keys: "Ctrl + 3", action: "Set Payment Mode: UPI" },
     // Add more shortcuts as needed
   ];

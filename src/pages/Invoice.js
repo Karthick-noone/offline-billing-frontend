@@ -72,7 +72,7 @@ const InvoiceReceipt = forwardRef(
                                     <td>{idx + 1}</td>
                                     <td>{item.name}</td>
                                     <td>{item.qty} {item.unit}</td>
-                                    <td>{Number(item.unit == 'g' || item.unit == 'ml' ? item.rate : item.rate / item.qty || 0).toFixed(2)}</td>
+                                    <td>{Number(item.unit === 'g' || item.unit === 'ml' ? item.rate : item.rate / item.qty || 0).toFixed(2)}</td>
                                     <td>{Number(item.discount || 0).toFixed(2)}</td>
                                     <td>{Number(item.amount || 0).toFixed(2)}</td>
                                 </tr>

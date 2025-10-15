@@ -31,8 +31,9 @@ const Sidebar = ({ navigate, storeName, activePage, setActivePage }) => {
     },
     { icon: <StoreIcon />, label: "Store Details", page: "Settings" },
     { icon: <LucideReceiptText />, label: "Bill Receipt", page: "BillReceipt" },
-    { icon: <CommandIcon />, label: "Shortcuts", page: "ShortcutsPage" },
     { icon: <BarChart2 />, label: "Sold Items", page: "TodaySalesReport" },
+    { icon: <CommandIcon />, label: "Shortcuts", page: "ShortcutsPage" },
+
   ];
 
 

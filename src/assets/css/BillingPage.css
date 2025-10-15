@@ -191,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 15px;
+  /* margin-bottom: 15px; */
   flex-wrap: wrap;
 }
 
@@ -347,12 +347,11 @@
   gap: 10px;
   align-items: center;
 }
-
 .bill-link {
+  position: relative; /* allow absolute positioning of X */
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  /* space between icon and text */
   padding: 6px 12px;
   margin: 4px 2px;
   background-color: #e0f0ff;
@@ -360,11 +359,22 @@
   border-radius: 6px;
   font-weight: 500;
   font-size: 14px;
-  /* transition: all 0.2s ease-in-out; */
   cursor: pointer;
   text-decoration: none;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
 
+.bill-close-icon {
+  position: absolute;
+  top: -3px;      /* adjust as needed */
+  right: -8px;    /* adjust as needed */
+  cursor: pointer;
+  color: #fff;
+  background-color: red;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  padding: 1px;
 }
 
 
@@ -677,7 +687,7 @@
 
 .items-table tbody {
   display: block;
-  max-height: calc(100vh - 400px);
+  max-height: calc(100vh - 380px);
   /* adjust 300px based on header/footer height */
   overflow-y: auto;
 }
@@ -749,7 +759,7 @@
   cursor: pointer;
   font-weight: 600;
   transition: background 0.2s;
-  max-height: 35px;
+  max-height: 45px;
 }
 
 .bill-btn-primary {
@@ -841,7 +851,7 @@
   position: absolute;
   bottom: 5px;
   /* distance from bottom */
-  right: 10px;
+  right: 3px;
   /* distance from right */
   /* background-color: #f5f5f5; */
   color: #2e67d3;
@@ -912,7 +922,7 @@
   /* center horizontally */
   flex-wrap: wrap;
   /* wrap if too many items */
-  gap: 15px;
+  gap: 10px;
   font-size: 12px;
   /* small text */
   color: #333;

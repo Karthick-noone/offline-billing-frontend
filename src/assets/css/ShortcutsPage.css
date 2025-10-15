@@ -1,5 +1,5 @@
 .shortcuts-page {
-  padding: 30px;
+  padding: 20px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   background-color: #f8f9fa;
   min-height: 100vh;
@@ -7,7 +7,7 @@
 
 .shortcuts-page h1 {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   color: #2e67d3;
 }
 
@@ -48,7 +48,7 @@
 
 .note {
   max-width: 600px;
-  margin: 20px auto;
+  margin: 10px auto;
   text-align: center;
   color: #555;
   font-size: 14px;

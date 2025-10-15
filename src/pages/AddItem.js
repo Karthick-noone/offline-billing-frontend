@@ -260,43 +260,43 @@ export default function AddItemPage({ navigate }) {
   };
 
 
-const handleDeleteItem = (itemId) => {
-  if (!itemId) return;
+  const handleDeleteItem = (itemId) => {
+    if (!itemId) return;
 
-  axios
-    .delete(`${ApiUrl}/api/items/delete-items/${itemId}`)
-    .then((res) => {
-      setItems((prev) => {
-        const updatedItems = prev.filter((item) => item.id !== itemId);
+    axios
+      .delete(`${ApiUrl}/api/items/delete-items/${itemId}`)
+      .then((res) => {
+        setItems((prev) => {
+          const updatedItems = prev.filter((item) => item.id !== itemId);
 
-        // if deleted item was active → move active to next or prev
-        if (activeItemId === itemId) {
-          const deletedIndex = prev.findIndex((item) => item.id === itemId);
+          // if deleted item was active → move active to next or prev
+          if (activeItemId === itemId) {
+            const deletedIndex = prev.findIndex((item) => item.id === itemId);
 
-          // pick next item if available, else previous
-          const nextItem = updatedItems[deletedIndex] || updatedItems[deletedIndex - 1];
+            // pick next item if available, else previous
+            const nextItem = updatedItems[deletedIndex] || updatedItems[deletedIndex - 1];
 
-          if (nextItem) {
-            setActiveItemId(nextItem.id);
-            setSelectedItem(nextItem);
-          } else {
-            // list became empty
-            setActiveItemId(null);
-            setSelectedItem(null);
+            if (nextItem) {
+              setActiveItemId(nextItem.id);
+              setSelectedItem(nextItem);
+            } else {
+              // list became empty
+              setActiveItemId(null);
+              setSelectedItem(null);
+            }
           }
-        }
 
-        return updatedItems;
+          return updatedItems;
+        });
+
+        setPopupItem(null);
+        setAlert({ message: "Item deleted successfully!", type: "success" });
+      })
+      .catch((err) => {
+        console.error(err);
+        setAlert({ message: "Failed to delete item", type: "error" });
       });
-
-      setPopupItem(null);
-      setAlert({ message: "Item deleted successfully!", type: "success" });
-    })
-    .catch((err) => {
-      console.error(err);
-      setAlert({ message: "Failed to delete item", type: "error" });
-    });
-};
+  };
 
 
   const clearForm = (e) => {
@@ -415,23 +415,20 @@ const handleDeleteItem = (itemId) => {
 
 
         <div className="out-of-stock-select" ref={dropdownRef}>
-          <div
-            className="dropdown-btn"
-            onClick={() => setDropdownOpen(prev => !prev)}
-            style={{
-              backgroundColor: outOfStockItems.length > 0 ? "#ff4d4f" : "#2d7a2d",
-              color: "#fff"
-            }}
-          >
-            {outOfStockItems.length > 0 ? (
-              <>
-                Out of Stock: {outOfStockItems.length}
-                <span className="dropdown-arrow">▼</span>
-              </>
-            ) : (
-              "All items in stock!"
-            )}
-          </div>
+          {outOfStockItems.length > 0 && (
+            <div
+              className="dropdown-btn"
+              onClick={() => setDropdownOpen(prev => !prev)}
+              style={{
+                backgroundColor: "#ff4d4f",
+                color: "#fff"
+              }}
+            >
+              Out of Stock: {outOfStockItems.length}
+              <span className="dropdown-arrow">▼</span>
+            </div>
+          )}
+
 
 
           {dropdownOpen && outOfStockItems.length > 0 && (
@@ -654,7 +651,7 @@ const handleDeleteItem = (itemId) => {
                 <input type="text" name="code" value={formData.code} onChange={handleChange} />
                 <label>Item Code</label>
               </div>
-        
+
             </div>
 
             <div className="price-stock-section">
@@ -728,6 +725,7 @@ const handleDeleteItem = (itemId) => {
                       type="number"
                       value={formData.discount || ""}
                       readOnly
+                      tabIndex={-1}
                     />
                     <label>Disc. On Sale Price</label>
                   </div>

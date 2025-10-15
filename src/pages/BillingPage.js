@@ -1292,6 +1292,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
         { keys: "Ctrl + H", action: "Admin" },
         { keys: "Ctrl + F", action: "Focus Item" },
         { keys: "Alt + F4", action: "Close" },
+        { keys: "F11", action: "Minimize" },
     ];
 
     //  Memoize your options
@@ -1325,6 +1326,8 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
 
     const handleClearPendingBill = (clearedId) => {
         if (!clearedId) return;
+        nameInputRef.current?.focus();
+
 
         // Make a sorted shallow copy
         const current = [...pendingBills].sort((a, b) => a.id - b.id);
@@ -1339,7 +1342,7 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
 
         setPendingBills(updatedPending);
 
-        // ✅ Case 1: If the cleared bill was NOT the current bill → just fix numbering
+        //  Case 1: If the cleared bill was NOT the current bill → just fix numbering
         if (currentBill?.id !== clearedId) {
             // If currentBill is itself a pending bill with id > clearedId, decrement its id too
             if (currentBillIsPending && currentBill.id > clearedId) {
@@ -1356,12 +1359,14 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
         if (replacement) {
             // Load the replacement
             setCurrentBill({ ...replacement, items: replacement.items || [] });
+            fetchBills()
             setItems(replacement.items || []);
             setBillNo(replacement.id);
             setCustomerName(replacement.customerName || "");
             setCustomerMobile(replacement.customerMobile || "");
             setGstIncluded(!!replacement.gstIncluded);
             setCurrentBillIsPending(true);
+
         } else {
             // No replacement left → start fresh
             const nextBillNo = updatedPending.length > 0
@@ -1378,7 +1383,11 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
         }
 
         if (typeof fetchBills === "function") fetchBills();
+        // nameInputRef.current?.focus();
+
     };
+
+
 
 
 
@@ -1997,7 +2006,9 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                                                 </>
                                             ) : (
                                                 <>
-                                                    <td>{item.code}</td>
+                                                    <td 
+                                                    style={{ whiteSpace: "normal", wordBreak: "break-word" }}
+                                                    >{item.code}</td>
                                                     <td style={{ whiteSpace: "normal", wordBreak: "break-word" }}>
                                                         {item.name}
                                                     </td>
@@ -2063,32 +2074,23 @@ const BillingPage = forwardRef(({ navigate, blurBackground, showReceiptToggle, o
                                     {pendingBills
                                         .filter(b => (b.items?.length || 0) > 0 && b.id !== currentBill.id)
                                         .map((bill) => (
-                                            <div
+                                            <p
                                                 key={bill.id}
                                                 className="bill-link"
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    justifyContent: "space-between",
-                                                    marginRight: "10px",
-                                                    cursor: "pointer",
-                                                }}
+                                                onClick={() => handleLoadBill(bill.id)}
                                             >
-                                                {/* Bill load click */}
-                                                <span onClick={() => handleLoadBill(bill.id)} style={{ flex: 1 }}>
-                                                    <ClockAlertIcon size={18} /> Bill No: {bill.id}
-                                                </span>
-
-                                                {/* X icon to clear */}
+                                                <ClockAlertIcon size={16} />
+                                                <span>Bill No: {bill.id}</span>
                                                 <X
                                                     size={18}
-                                                    style={{ marginLeft: "8px", cursor: "pointer", color: "red" }}
+                                                    className="bill-close-icon"
                                                     onClick={(e) => {
                                                         e.stopPropagation(); // prevent triggering load
                                                         handleClearPendingBill(bill.id);
                                                     }}
                                                 />
-                                            </div>
+                                            </p>
+
                                         ))}
                                 </div>
                             )}
